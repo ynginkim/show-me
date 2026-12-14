@@ -25,7 +25,7 @@ Read `../principle-audience-words/SKILL.md`, Read `../principle-show-the-real-th
 
 ## 학술 강의일 때
 
-mode의 스타일이 `academic`이면 형식은 `references/argument-template.md`이고, 위 절차의 2·4·5단계를 다음으로 바꾼다. 1·3·6·8단계는 같다.
+mode의 스타일이 `academic`이면 형식은 `references/argument-template.md`이고, 논증 흐름과 밀도는 `../build-deck/references/academic-taste.md`(규칙이 아닌 취향 문서)를 참고해 정한다. 위 절차의 2·4·5단계를 다음으로 바꾼다. 1·3·6·8단계는 같다.
 
 1. **중심 질문과 답.** "한 문장" 대신 강의가 여는 질문 한 문장과, 마지막 장에서 돌아올 답 한 문장을 정한다.
 2. **논증 흐름.** 목차를 쓰지 않는다. 질문 → 직관 → 예시 → 반례 → 새 질문 → 결론(회수)을 골격으로, 필요하면 명제·근거·해석·맥락을 끼운다. 장마다 역할 하나와 생각 한 걸음을 적는다. 한 장에 걸음 둘이 들어가면 장을 나눈다.

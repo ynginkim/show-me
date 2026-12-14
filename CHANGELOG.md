@@ -6,7 +6,7 @@
   - 라우팅: `show-me-mode`의 "스타일" 표가 학술 강의·수업·세미나·논문 발표나 명시 요청이면 `academic`, 그 밖에는 기존 `show-me`를 고른다. 이미 만든 덱은 `<html data-style="academic">`으로 알아보고 스타일을 바꾸지 않는다. playbook은 그대로 두고 단계에 학술 분기를 적었다.
   - 계획: plan-talk에 "학술 강의일 때"와 `references/argument-template.md`. 목차 대신 질문 → 직관 → 예시 → 반례 → 새 질문 → 회수의 논증 흐름, 장마다 역할·생각 한 걸음·밀도, 장마다 `[n]` 발표자 노트.
   - 덱: `new_deck.py --style academic [--no-math]`와 `assets/template-academic/`(흰 바탕, Noto Serif KR, 색은 표지에만, 레이아웃 cover·center·question·statement·big·prose·evidence·source·split·timeline·rule-code·var, 얇은 회색 선 SVG 도식). KaTeX 0.16.22를 npm 묶음에서 `slides/vendor/katex/`로 받고, 못 받으면 수식 블록을 뺀다. 발표자 노트는 `aside.notes`이고 N으로 펼친다(덱 scenes.js. 엔진은 그대로 0.2.0).
-  - 규칙: build-deck의 `references/academic.md`.
+  - 규칙: build-deck의 `references/academic.md`와 사용자 취향 문서 `references/academic-taste.md`(원문, 규칙 아님).
   - 검사: `check_deck.py`가 학술 덱에 취향 경고(실패 아님)와 "학술 덱 검사" 표를 더한다. 제품 UI class·그림 문자, 출처 줄 없는 근거 장, 역할·노트 없는 장, 같은 밀도 네 장 연속, 성긴 장이나 빽빽한 장이 없음.
   - 예시: `examples/academic-deck`(10장, 에라토스테네스의 측정, 퍼블릭 도메인 지도 1장)와 README 시트 `assets/academic-deck.jpg`. `test_tools.py`에 학술 시험 5건.
 

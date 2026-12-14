@@ -68,6 +68,10 @@ KaTeX(MIT)를 `slides/vendor/katex/`에 둔다. `new_deck.py --style academic`�
 
 `check_deck.py`는 학술 덱에 다음을 경고한다(실패가 아니다): 제품 UI class(card, chip, pill, badge, tag, icon, emoji)와 그림 문자, 출처 줄 없는 근거 장, `data-role`이나 노트가 없는 장, 같은 밀도 네 장 연속, 성긴 장이나 빽빽한 장이 하나도 없음. 보고서의 "학술 덱 검사" 표에 장마다 역할, 글자 수, 밀도가 있다. 판정은 촬영본으로 한다(**principle-judge-from-shots**).
 
+## 취향 문서
+
+사용자의 학술 발표 취향은 `academic-taste.md`에 원문 그대로 있다. 규칙이 아니라 참고해서 판단하는 기준이다. 이 문서의 레이아웃과 경고가 취향과 부딪히면, 주제의 논리와 발표 흐름에 더 맞는 쪽을 고르고 `제작노트.md`에 이유를 남긴다.
+
 ## 참고한 것
 
 - 저장소 소유자의 2026년 학술 강의 덱(Slidev markdown): 레이아웃 이름과 `[n]` 발표자 노트 형식. 강의 내용은 옮기지 않았다.

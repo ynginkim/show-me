@@ -196,7 +196,7 @@ leaf skill과 principle의 자동 호출은 `false`다.
 
 기각: 별도 playbook `create-lecture`(단계가 같아 사본이 어긋난다), 새 principle(논증 순서는 plan-talk의 절차로 충분, 두 번째 사례에서 결정을 바꾸면 다시 검토), 기본 템플릿에 학술 class 섞기(제품 UI 부품과 함께 쓰이게 된다).
 
-검증: `test_tools.py` 19/19(학술 5건 포함), 예시 덱 `check_deck.py` 실패 0·경고 0, 10장 시트를 열어 본 기록(2026-12-14, Linux, Node 24, Chrome).
+검증: `test_tools.py` 19/19(학술 5건 포함), 예시 덱 `check_deck.py` 실패 0·경고 0, 10장 시트를 열어 본 기록(2026-12-14, Linux, Node 24, Chrome). 사용자 취향 문서(Academic Slide Taste)는 `skills/build-deck/references/academic-taste.md`로 넣었다. 저장소에 없는 참고 PDF 경로를 밝힌 3번 줄만 "Reinforcement Learning" Slidev 덱에서 관찰했다고 바꿨고, 나머지는 원문 그대로다. `academic.md`의 "취향 문서"와 plan-talk의 "학술 강의일 때"에서 규칙이 아닌 참고 기준으로 잇는다.
 
 ## 이름
 
@@ -222,6 +222,5 @@ leaf skill과 principle의 자동 호출은 `false`다.
 | 실제 강의 한 편을 show-me로 처음부터 만들기 | unverified | 다음 강의에서 `create-deck`으로 만들고 제작노트의 막힌 단계를 absorb-feedback으로 반영한다 |
 | 가로 플레이어·자동 재생의 현장 동작(소리 있는 자동 재생 정책) | unverified | 발표 컴퓨터의 Chrome에서 키로 넘겨 들어갔을 때 소리와 함께 재생되는지 사람이 확인한다 |
 | 학술 모드 라우팅(학술 강의 요청 → `academic`, 그 밖 → 기본) | unverified | 새 세션에서 학술 요청 1회, 일반 요청 1회로 스타일 선택과 `--style academic` 사용을 확인하고 검증 기록에 적는다 |
-| 사용자 취향 문서(Academic Slide Taste) 원문 반영 | 미반영. 이번 작업에서 원문 파일을 읽지 못했다 | 원문을 `skills/build-deck/references/academic-taste.md`로 그대로 넣고 `academic.md`에서 "참고해서 판단" 문서로 잇는다 |
 | 실제 학술 강의 한 편을 학술 모드로 만들기 | unverified | 다음 수업 덱을 `create-deck` + `academic`으로 만들고 막힌 단계를 반영한다 |
 | Windows·Linux 촬영 | unverified | 그 환경에서 `preflight.py`와 `test_tools.py`를 실행한다(Chrome 경로와 한글 시트 글꼴) |
