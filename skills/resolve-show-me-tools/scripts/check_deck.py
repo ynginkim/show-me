@@ -7,7 +7,12 @@ usage: check_deck.py <project | slides dir | index.html> [--out <dir>] [--pw <pl
 Writes <project>/qa/deck/ (or --out): shots/*.png + shoot.json, sheet.png, sheet_interactions.png, compare/ (with
 --baseline), report.md and report.json. Exit 1 when a mechanical check fails (page/console errors, missing local
 files, broken media, budgets over the talk length, invalid config). Exit 0 does not mean the deck is good: the report
-lists what only eyes on the shots and a rehearsal on the real screen can judge."""
+lists what only eyes on the shots and a rehearsal on the real screen can judge.
+
+Academic decks (<html data-style="academic">) also get taste warnings, never failures: product-UI parts (card, chip,
+pill, badge, icon classes, emoji), evidence slides without a source line, slides without a role (data-role) or
+speaker notes (aside.notes), and monotone text density (the same density band four slides in a row, or no sparse or
+no dense slide at all)."""
 import argparse, json, re, shutil, subprocess, sys, datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -15,18 +20,36 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SCHEMES = ('http:', 'https:', 'mailto:', 'tel:', 'obsidian:', 'javascript:', 'data:', '#')
 VIDEO_EXT = ('.mp4', '.webm', '.mov', '.m4v')
+PRODUCT_UI = {'card', 'cards', 'chip', 'chips', 'pill', 'pills', 'badge', 'badges', 'tag', 'tags', 'icon', 'icons', 'emoji'}
+EMOJI = re.compile('[\U0001F300-\U0001FAFF\u2600-\u26FF]')
+SPARSE, DENSE = 70, 180  # visible characters per slide (speaker notes excluded)
 
 
 class DeckParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.slides, self.refs, self.config_text, self._in_cfg, self.players = [], [], None, False, []
+        self.style, self.text, self._notes, self._skip = None, [], 0, 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         cls = (a.get('class') or '').split()
+        if tag == 'html':
+            self.style = a.get('data-style')
         if tag == 'section' and 'slide' in cls:
             self.slides.append({k[5:]: v for k, v in a.items() if k.startswith('data-')})
+            self.text.append({'chars': 0, 'notes': False, 'source': False, 'evidence': 'evidence' in cls, 'ui': set(), 'emoji': 0})
+        if tag in ('script', 'style'):
+            self._skip += 1
+        if self.text and self._notes and tag == 'aside':
+            self._notes += 1
+        elif self.text and tag == 'aside' and 'notes' in cls:
+            self._notes, self.text[-1]['notes'] = 1, True
+        if self.text and not self._notes:
+            t = self.text[-1]
+            t['source'] |= bool({'source', 'src'} & set(cls))
+            t['evidence'] |= 'evidence' in cls
+            t['ui'] |= PRODUCT_UI & set(cls)
         if tag == 'script' and a.get('id') == 'showme-config':
             self._in_cfg, self.config_text = True, ''
         if 'player' in cls:
@@ -38,10 +61,55 @@ class DeckParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag == 'script':
             self._in_cfg = False
+        if tag in ('script', 'style') and self._skip:
+            self._skip -= 1
+        if tag == 'aside' and self._notes:
+            self._notes -= 1
 
     def handle_data(self, data):
         if self._in_cfg:
             self.config_text += data
+        elif self.text and not self._skip and not self._notes:
+            self.text[-1]['chars'] += len(re.sub(r'\s+', '', data))
+            self.text[-1]['emoji'] += len(EMOJI.findall(data))
+
+
+def academic_checks(P, warns):
+    """Taste warnings for an academic deck. Returns per-slide rows for the report."""
+    rows = []
+    for i, (s, t) in enumerate(zip(P.slides, P.text)):
+        role = s.get('role') or ''
+        cover = role == '표지' or i == 0
+        band = '-' if cover else ('성김' if t['chars'] <= SPARSE else ('빽빽' if t['chars'] >= DENSE else '중간'))
+        issues = []
+        if t['ui']:
+            issues.append('제품 UI 부품 ' + ','.join(sorted(t['ui'])))
+        if t['emoji']:
+            issues.append(f"그림 문자 {t['emoji']}개")
+        if (t['evidence'] or role == '근거') and not t['source']:
+            issues.append('근거 장에 출처 줄 없음')
+        if not role:
+            issues.append('역할(data-role) 없음')
+        if not t['notes']:
+            issues.append('발표자 노트 없음')
+        rows.append({'n': i + 1, 'role': role, 'chars': t['chars'], 'band': band, 'notes': t['notes'], 'source': t['source'], 'issues': issues})
+    for key, label in (('제품 UI', '제품 UI 부품(카드·알약 라벨·아이콘·그림 문자)'), ('출처 줄', '출처 줄이 없는 근거 장'), ('역할', '역할(data-role)이 없는 장'), ('노트', '발표자 노트가 없는 장')):
+        hit = [r['n'] for r in rows if any(key in x or (key == '제품 UI' and '그림 문자' in x) for x in r['issues'])]
+        if hit:
+            warns.append(f'학술 덱: {label} {hit}')
+    bands = [r for r in rows if r['band'] != '-']
+    run, longest = [], []
+    for r in bands:
+        run = run + [r] if run and run[-1]['band'] == r['band'] else [r]
+        if len(run) > len(longest):
+            longest = run
+    if len(longest) >= 4:
+        warns.append(f"학술 덱: 밀도가 단조롭다. {longest[0]['n']}~{longest[-1]['n']}장이 모두 '{longest[0]['band']}'(성긴 한 문장 장과 빽빽한 근거·수식 장을 번갈아 둔다)")
+    if len(bands) >= 6:
+        for b, what in (('성김', '한 문장만 두는 성긴 장'), ('빽빽', '근거·수식이 빽빽한 장')):
+            if not any(r['band'] == b for r in bands):
+                warns.append(f'학술 덱: {what}이 하나도 없다')
+    return rows
 
 
 def engine_version(p: Path):
@@ -143,6 +211,7 @@ def main():
             bad_chap.append(pl)
     if bad_chap:
         fails.append(f'플레이어 data-chap 형식 오류 {len(bad_chap)}개')
+    academic = academic_checks(P, warns) if P.style == 'academic' else None
     unknown_sec = [(i + 1, s.get('sec')) for i, s in enumerate(P.slides) if s.get('sec') and s.get('sec') not in secs]
     if unknown_sec:
         fails.append(f'설정에 없는 data-sec {unknown_sec}')
@@ -228,7 +297,7 @@ def main():
     res = {'deck': str(index), 'checked': datetime.datetime.now().isoformat(timespec='seconds'), 'engine': {'deck': deck_v, 'installed': inst_v},
            'slides': len(P.slides), 'config': cfg, 'fails': fails, 'warnings': warns, 'missing': missing, 'machine_local': machine_local,
            'budget': budget_rows, 'common_planned': sum(common), 'planned_total': plan_total, 'videos': vids, 'media_mb': round(total / 1e6, 1),
-           'onsite_only': onsite, 'shoot': shoot and {k: shoot[k] for k in ('count', 'timer', 'errors')}, 'compare': cmp and cmp['rows']}
+           'onsite_only': onsite, 'style': P.style or 'show-me', 'academic': academic, 'shoot': shoot and {k: shoot[k] for k in ('count', 'timer', 'errors')}, 'compare': cmp and cmp['rows']}
     (out / 'report.json').write_text(json.dumps(res, ensure_ascii=False, indent=1))
     L = [f'# 덱 검사 보고\n', f'- 덱: `{index}`', f'- 검사: {res["checked"]} · 슬라이드 {len(P.slides)}장 · 엔진 덱 {deck_v} / 설치본 {inst_v} · 미디어 {res["media_mb"]} MB',
          f'- 판정: {"자동 검사 실패 " + str(len(fails)) + "건" if fails else "자동 검사 통과"} · 경고 {len(warns)}건\n', '## 자동 검사\n']
@@ -245,6 +314,10 @@ def main():
         L += [f"| {s['n']} | {s['sec'] or '-'} | {s['title']} | {s['plan'] or '-'} | {s['outsideCount']} | {s['clippedCount']} |" for s in shoot['slides']]
         det = [(s['n'], x) for s in shoot['slides'] for x in s['outside'][:3]] + [(s['n'], x) for s in shoot['slides'] for x in s['clipped'][:3]]
         L += [f"- {n}장: {x['el']} {x.get('box', x.get('over'))}" for n, x in det[:30]]
+    if academic is not None:
+        L += ['\n## 학술 덱 검사(취향, 경고만)\n', f'밀도: 성김 ≤ {SPARSE}자, 빽빽 ≥ {DENSE}자(발표자 노트 제외). 판정은 촬영본으로 한다.\n',
+              '| 장 | 역할 | 글자 | 밀도 | 노트 | 출처 | 걸린 것 |', '| ---: | --- | ---: | --- | --- | --- | --- |']
+        L += [f"| {r['n']} | {r['role'] or '-'} | {r['chars']} | {r['band']} | {'있음' if r['notes'] else '-'} | {'있음' if r['source'] else '-'} | {'; '.join(r['issues']) or '-'} |" for r in academic]
     if missing:
         L += ['\n## 없는 파일\n'] + [f"- {m['slide']}장 {m['where']}: `{m['url']}`" for m in missing]
     if machine_local:
@@ -257,6 +330,7 @@ def main():
         L += ['\n## 현장 전용 자료\n', '공개 게시·예제 재사용을 하지 않는다: ' + ', '.join(onsite)]
     L += ['\n## 눈으로 볼 것(에이전트)\n', '- `sheet.png`, `sheet_interactions.png`, 그리고 글이 많은 장은 `shots/sNN.png`를 원본 크기로 연다.',
           '- 볼 것: 맨 뒷줄에서 읽힐 글자 크기, 한 장에 한 메시지, 겹침·잘림, 영상 첫 프레임이 검은 화면이 아닌지, 청중의 말인지.',
+          *(['- 학술 덱: 한 장에 생각 한 걸음인지, 카드 격자·알약 라벨·장식 아이콘처럼 제품 화면 같은 장이 없는지, 색이 표지 밖으로 번지지 않았는지, 근거 장의 출처 줄이 읽히는지, 수식이 원문 그대로 남지 않고 그려졌는지.'] if academic is not None else []),
           '\n## 사람 확인(미확인)\n', '- 발표할 화면(프로젝터·대형 모니터)에서의 가독성과 색', '- 리허설로 잰 구간별 시간(T 타이머)',
           '- 영상 소리와 음량', '- 내용과 말투가 청중에게 맞는지']
     (out / 'report.md').write_text('\n'.join(L) + '\n')

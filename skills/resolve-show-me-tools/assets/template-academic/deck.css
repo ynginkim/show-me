@@ -1,0 +1,88 @@
+/* 학술 강의 덱의 테마와 레이아웃. new_deck.py --style academic이 시작 테마로 복사했고, 이제 이 덱이 소유한다.
+ * 흰 바탕, 검은 세리프 글, 얇은 회색 선. 색은 표지에만 쓴다(--cover). --mark는 한 장에 한 단어까지, 쓰지 않아도 된다.
+ * 레이아웃 이름(cover·center·question·statement·big·kicker·evidence·evidence-copy·source·split·timeline·rule-code·muted)은
+ * 저장소 소유자의 2026년 강의 덱(Slidev)에서 썼던 이름을 옮겼다. 규칙과 근거는 build-deck의 references/academic.md.
+ * 엔진 토큰(--accent 등)은 무채색으로 덮어 엔진 부품(재생 막대, 전체 보기)도 색을 내지 않게 한다. */
+:root {
+  --night: #ffffff; --ink-l: #f7f5f0; --ink-d: #111111; --letterbox: #000000; --overlay: rgba(0,0,0,.9);
+  --accent: #111111; --accent-ink: #ffffff; --accent-soft: rgba(0,0,0,.07); --clock-hand: #111111;
+  --cover: #17324d; --mark: #a3241b; --rule: #c9c9c9; --figure: #8c8c8c;
+  --serif: "Noto Serif KR Deck", "Noto Serif KR", "Noto Serif CJK KR", "Source Han Serif K", "AppleMyungjo", "Nanum Myeongjo", "NanumMyeongjo", serif;
+  --sans: "Pretendard", "Apple SD Gothic Neo", sans-serif; --mono: "JB", "Pretendard", monospace;
+}
+#stage { word-break: keep-all; font-family: var(--serif); }
+#secLabel { font: 500 17px var(--sans); color: var(--ink3); }
+.notes { display: none; }
+
+/* ── 표지: 색은 여기에만 ── */
+.cover .cover-text { position: absolute; left: 150px; right: 150px; top: 330px; }
+.cover h1 { margin: 0; font: 700 92px/1.2 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+.cover .byline { margin: 40px 0 0; font: 500 26px var(--sans); color: var(--ink2); }
+.kicker { font: 500 22px var(--sans); color: var(--ink2); letter-spacing: .03em; margin-bottom: 26px; }
+.keys { position: absolute; left: 150px; bottom: 44px; font: 500 18px var(--mono); color: var(--ink3); }
+.keys b { color: var(--ink2); font-weight: 700; padding: 1px 7px; border: 1.5px solid var(--line); border-radius: 5px; margin: 0 2px; }
+
+/* ── 제목: 왼쪽 위 작게 ── */
+h2.t { position: absolute; left: 96px; top: 92px; margin: 0; font: 700 38px/1.25 var(--serif); letter-spacing: -.01em; }
+
+/* ── 가운데 한 문장: 질문·명제·큰 수 ── */
+.center { position: absolute; left: 180px; right: 180px; top: 120px; bottom: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.question, .statement, .big { margin: 0; }
+.question { font: 600 70px/1.38 var(--serif); letter-spacing: -.02em; }
+.statement { font: 600 58px/1.42 var(--serif); letter-spacing: -.015em; }
+.big { font: 700 150px/1.05 var(--serif); letter-spacing: -.03em; }
+.center .muted { margin: 40px 0 0; font: 400 32px/1.5 var(--serif); }
+
+/* ── 왼쪽 정렬 설명과 수식 ── */
+.prose { position: absolute; left: 96px; top: 200px; width: 1180px; font: 400 36px/1.65 var(--serif); }
+.prose.wide { width: 1600px; }
+.prose.narrow { width: 860px; }
+figure.side { position: absolute; right: 96px; top: 190px; bottom: 150px; width: 820px; margin: 0; display: flex; align-items: center; justify-content: center; }
+figure.side svg, figure.side img { max-width: 100%; max-height: 100%; }
+.prose p { margin: 0 0 26px; }
+.math { margin: 30px 0 34px; font-size: 46px; }
+.math .katex-display { margin: 0; text-align: left; }
+.math .katex-display > .katex { text-align: left; }
+.var { display: inline-block; min-width: 1.5em; padding: 0 .3em; border: 2px solid var(--ink); border-radius: 10px; font-style: italic; text-align: center; line-height: 1.35; }
+.muted { color: var(--ink2); }
+.mark { color: var(--mark); }
+.yes::before { content: "✓ "; }
+.no { color: var(--mark); }
+.no::before { content: "✕ "; }
+.rule-code { margin: 26px 0; padding: 6px 0 6px 28px; border-left: 3px solid var(--ink); font: 500 28px/1.55 var(--mono); white-space: pre-wrap; }
+
+/* ── 근거: 원문 그림 + 짧은 주장 ── */
+.evidence { position: absolute; left: 96px; right: 96px; top: 190px; bottom: 150px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; align-items: center; }
+.evidence figure { margin: 0; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.evidence figure img { max-width: 100%; max-height: 100%; border: 1px solid var(--rule); }
+.evidence figure svg { max-width: 100%; max-height: 100%; height: auto; }
+.evidence-copy .claim { margin: 0; font: 600 46px/1.42 var(--serif); letter-spacing: -.015em; }
+.evidence-copy p { margin: 26px 0 0; font: 400 30px/1.6 var(--serif); }
+.source { position: absolute; left: 96px; right: 96px; bottom: 54px; margin: 0; padding-top: 14px; border-top: 1px solid var(--rule); font: 400 21px/1.4 var(--sans); color: var(--ink2); }
+
+/* ── 나란히: 두 칸을 얇은 세로선으로 ── */
+.split { position: absolute; left: 96px; right: 96px; top: 210px; bottom: 150px; display: grid; grid-template-columns: 1fr 1fr; }
+.split > div { padding: 0 72px; }
+.split > div:first-child { padding-left: 0; }
+.split > div + div { border-left: 1px solid var(--rule); }
+.split h3 { margin: 0 0 22px; font: 600 42px/1.3 var(--serif); }
+.split p { margin: 0 0 18px; font: 400 32px/1.6 var(--serif); }
+
+/* ── 연대: 가는 선 하나와 점 ── */
+.timeline { position: absolute; left: 96px; right: 96px; top: 430px; margin: 0; padding: 0; list-style: none; display: flex; border-top: 1.5px solid var(--figure); }
+.timeline li { flex: 1; position: relative; padding: 34px 28px 0 0; }
+.timeline li::before { content: ""; position: absolute; left: 0; top: -8px; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); }
+.timeline .y { display: block; font: 600 26px var(--sans); color: var(--ink2); margin-bottom: 12px; }
+.timeline p { margin: 0; font: 400 30px/1.5 var(--serif); }
+
+/* ── 도식: 얇은 회색 선만 ── */
+svg.diagram { overflow: visible; }
+svg.diagram :is(line, path, circle, rect, polyline, polygon, ellipse) { fill: none; stroke: var(--figure); stroke-width: 2; }
+svg.diagram .ink { stroke: var(--ink); }
+svg.diagram .dot { fill: var(--ink); stroke: none; }
+svg.diagram text { fill: var(--ink); stroke: none; font: 400 26px var(--serif); }
+svg.diagram text.s { font: 400 21px var(--sans); fill: var(--ink2); }
+
+/* ── 발표자 노트: N으로 펼친다(scenes.js) ── */
+.show-notes .slide.active .notes { display: block; position: absolute; left: 96px; right: 96px; bottom: 20px; max-height: 42%; overflow: auto; z-index: 30;
+  padding: 18px 24px; background: rgba(255,255,255,.97); border: 1px solid var(--rule); font: 400 25px/1.6 var(--sans); color: #222; }

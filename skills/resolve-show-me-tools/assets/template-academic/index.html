@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko" data-style="academic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="engine/show-me.css">
+<link rel="stylesheet" href="fonts/fonts.css">
+<!-- katex:start -->
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<!-- katex:end -->
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<!-- 학술 강의 덱. section.slide 하나가 한 장이고, 한 장에 생각 한 걸음만 둔다.
+     속성: data-role(장의 역할: 표지·질문·명제·직관·예시·반례·근거·해석·새 질문·회수) data-sec data-title data-plan, 그리고 엔진 속성.
+     장마다 aside.notes에 발표자 노트 한 문단([n]으로 시작). N 키로 화면 아래에 펼친다. 촬영에는 나오지 않는다.
+     레이아웃과 수식·도식 규칙은 build-deck의 references/academic.md를 따른다. 색은 표지에만 쓴다. -->
+
+<!-- 1 표지 -->
+<section class="slide cover" data-sky="#17324d" data-tone="dark" data-notop data-role="표지" data-title="표지" data-plan="30">
+  <div class="cover-text">
+    <div class="kicker">{{KICKER}}</div>
+    <h1>{{TITLE}}</h1>
+    <p class="byline">발표자 · 날짜</p>
+  </div>
+  <div class="keys"><b>←</b><b>→</b> 넘기기 · <b>G</b> 전체 보기 · <b>F</b> 전체 화면 · <b>T</b> 타이머 · <b>N</b> 노트 · <b>B</b> 화면 끄기</div>
+  <aside class="notes">[1] 강의를 여는 한두 문장. 오늘 함께 따라갈 질문을 말한다.</aside>
+</section>
+
+<!-- 2 질문: 가운데 한 문장(성긴 장) -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="질문" data-title="질문" data-plan="60">
+  <div class="center"><p class="question">오늘의 질문을 한 문장으로 쓴다?</p></div>
+  <aside class="notes">[2] 질문을 소리 내어 읽고, 청중이 잠깐 답을 떠올리게 둔다.</aside>
+</section>
+
+<!-- 3 설명: 왼쪽 정렬 글과 수식(빽빽한 장) -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="직관" data-title="직관" data-plan="120">
+  <h2 class="t">짧은 제목</h2>
+  <div class="prose">
+    <p>설명은 왼쪽 정렬 문단으로 쓴다. 한 장에는 생각 한 걸음만 둔다.</p>
+    <div class="math">$$ \frac{a}{b} = \frac{c}{d} $$</div>
+    <p class="muted">기호의 뜻은 수식 아래 한 줄로 푼다.</p>
+  </div>
+  <aside class="notes">[3] 수식을 읽는 순서와 각 기호가 가리키는 것을 말한다.</aside>
+</section>
+
+<!-- 4 근거: 원문 그림 + 짧은 주장 + 화면 아래 출처 줄 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="근거" data-title="근거" data-plan="90">
+  <h2 class="t">근거의 제목</h2>
+  <div class="evidence">
+    <figure><svg class="diagram" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="원문 그림 자리"><rect x="1" y="1" width="598" height="398"/><text x="300" y="210" text-anchor="middle">원문 그림·표·캡처로 바꾼다</text></svg></figure>
+    <div class="evidence-copy">
+      <p class="claim">그림이 보여 주는 것을 한 문장으로.</p>
+      <p class="muted">읽는 법이나 한계를 한두 줄로.</p>
+    </div>
+  </div>
+  <p class="source">출처: 저자, 『제목』, 연도, 쪽</p>
+  <aside class="notes">[4] 그림에서 어디를 보면 되는지 손으로 가리키듯 말한다.</aside>
+</section>
+
+<!-- 5 회수: 처음 질문으로 돌아오는 한 문장 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-role="회수" data-title="회수" data-plan="60">
+  <div class="center"><p class="statement">처음 질문에 대한 답을 한 문장으로.</p><p class="muted">남는 질문 하나</p></div>
+  <aside class="notes">[5] 처음 질문을 다시 읽고, 오늘 따라온 걸음을 한 번에 되짚는다.</aside>
+</section>
+
+<script type="application/json" id="showme-config">{"title": "{{TITLE}}", "length": 1200, "clock": false, "sections": {"a": {"name": "01 논증", "short": "논증", "color": "var(--ink)", "budget": 900}}}</script>
+<script src="engine/show-me.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

@@ -10,6 +10,9 @@ Works on copies in a temporary folder; the repository and any Lightplay project 
    invalid data-chap → exit 1 with the matching message. The clean sample passes.
 3. check_deck browser faults (skipped with --no-browser or when preflight cannot shoot): a scenes.js exception
    is reported as a page error and fails the check.
+5. academic style: new_deck --style academic (offline: --no-fonts --no-math) gives the academic starter without the
+   KaTeX block; the starter and examples/academic-deck pass with no taste warnings; injected product-UI class, a
+   missing source line, missing speaker notes and a monotone run of sparse slides are warned (exit stays 0).
 4. import_lightplay: a fake Lightplay project is imported (share copy, chapters from timeline.json, provenance
    in media.json) and stays byte-identical; a folder without the contract exits 2."""
 import hashlib, json, shutil, subprocess, sys, tempfile
@@ -62,6 +65,35 @@ def main():
         r = json.loads(run(PY, D / 'new_deck.py', p, '--no-fonts', '--update-engine').stdout)
         bk = Path(r['engine'].get('backup', '/nonexistent'))
         check('new_deck --update-engine backs up the old engine', r['engine']['action'] == 'updated' and (bk / 'show-me.js').read_text() == '/* show-me engine 0.0.9 */')
+
+        # 5. academic style
+        p = tmp / 'deck_ac'
+        r = json.loads(run(PY, D / 'new_deck.py', p, '--style', 'academic', '--title', '학술', '--no-fonts', '--no-math').stdout)
+        idx = (p / 'slides/index.html').read_text()
+        check('new_deck --style academic: academic starter, no KaTeX block with --no-math',
+              r['style'] == 'academic' and 'data-style="academic"' in idx and 'katex' not in idx and 'math' in r)
+        r = run(PY, D / 'check_deck.py', p, '--no-shoot')
+        rep = json.loads((p / 'qa/deck/report.json').read_text())
+        check('academic starter: no taste warnings', r.returncode == 0 and rep['style'] == 'academic' and rep['academic']
+              and not any(w.startswith('학술 덱') for w in rep['warnings']), rep['warnings'])
+        ac = tmp / 'ac_clean'
+        shutil.copytree(ROOT / 'examples/academic-deck', ac, ignore=shutil.ignore_patterns('qa', 'sources'))
+        r = run(PY, D / 'check_deck.py', ac, '--no-shoot')
+        rep = json.loads((ac / 'qa/deck/report.json').read_text())
+        check('academic example passes with no warnings', r.returncode == 0 and rep['warnings'] == [], rep['warnings'])
+        f = ac / 'slides/index.html'
+        t = f.read_text().replace('<p class="source">그림:', '<p class="caption">그림:').replace('<div class="split">', '<div class="split cards">')
+        f.write_text(t.replace('<aside class="notes">[7]', '<div hidden>[7]').replace('[7] 답을 바로 주지 않습니다. 도시를 하나 더 고른다면 어디가 좋을지 물어봅니다.</aside>', '</div>'))
+        r = run(PY, D / 'check_deck.py', ac, '--no-shoot')
+        ws = ' '.join(json.loads((ac / 'qa/deck/report.json').read_text())['warnings'])
+        check('academic taste warnings: product UI, missing source, missing notes', r.returncode == 0 and '제품 UI' in ws and '출처 줄' in ws and '노트' in ws, ws)
+        mono = tmp / 'ac_mono' / 'slides'
+        mono.mkdir(parents=True)
+        sl = ''.join(f'<section class="slide" data-role="명제"><div class="center"><p class="statement">짧은 문장 {i}</p></div><aside class="notes">[{i}] 노트</aside></section>' for i in range(1, 8))
+        (mono / 'index.html').write_text('<html data-style="academic"><body>' + sl + '<script type="application/json" id="showme-config">{"length": 600}</script></body></html>')
+        r = run(PY, D / 'check_deck.py', mono, '--no-shoot')
+        ws = ' '.join(json.loads((mono.parent / 'qa/deck/report.json').read_text())['warnings'])
+        check('academic monotone density warned', r.returncode == 0 and '단조롭다' in ws and '빽빽한 장이 하나도 없다' in ws, ws)
 
         # 2. static faults
         clean = copy_sample(tmp, 'clean')

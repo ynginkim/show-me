@@ -8,6 +8,7 @@ skill 문서가 그대로 실행하라고 적은 명령과, 2026-11-26 이 저�
 python3 $D/preflight.py
 python3 $D/new_deck.py <프로젝트> --title "제목" --kicker "20분 강의 · …" [--no-fonts]
 python3 $D/new_deck.py <프로젝트> --update-engine
+python3 $D/new_deck.py <프로젝트> --style academic --title "제목" --kicker "학술 강의 · …" [--no-math] [--no-fonts]
 python3 $D/import_lightplay.py <Lightplay 프로젝트> <덱 프로젝트> --dry-run
 python3 $D/check_deck.py <프로젝트> --baseline <기준 폴더>/shots
 python3 $D/check_deck.py <프로젝트> --no-shoot
@@ -29,7 +30,8 @@ options:
 ## new_deck.py
 
 ```text
-usage: new_deck.py [-h] [--title TITLE] [--kicker KICKER] [--no-fonts]
+usage: new_deck.py [-h] [--title TITLE] [--kicker KICKER]
+                   [--style {show-me,academic}] [--no-math] [--no-fonts]
                    [--update-engine]
                    project
 
@@ -37,9 +39,13 @@ positional arguments:
   project
 
 options:
-  -h, --help       show this help message and exit
+  -h, --help            show this help message and exit
   --title TITLE
   --kicker KICKER
+  --style {show-me,academic}
+                        starter template: show-me (default) or academic
+  --no-math             academic: do not copy KaTeX; the math block is removed
+                        from the new index.html
   --no-fonts
   --update-engine
 ```

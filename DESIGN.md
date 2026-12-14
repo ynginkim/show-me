@@ -181,6 +181,23 @@ leaf skill과 principle의 자동 호출은 `false`다.
 | 덱이 더 긴 강의의 일부일 때의 시간 모델 | 영상·다른 슬라이드가 덱 밖에 있을 때 `length`와 타이머 표시가 묶여 있다 |
 | 왼쪽 글·오른쪽 화면 레이아웃, 사람·AI 말풍선 | 두 사례 모두 썼다. show-me는 시작 테마(덱 소유)에 `.rail`/`.stage`를 둔다. 엔진으로 올릴지는 그 덱 재빌드 때 정한다 |
 
+## 학술 모드(academic)
+
+2026-12-14 사용자 요청으로 더했다. 흰 바탕 학술 강의 슬라이드(사용자의 2026년 학술 강의 덱, 강의형 영상의 흰 바탕 설명 그래픽)를 show-me 엔진으로 만든다. 별도 저장소 안도 있었으나 사용자가 "show-me에 academic 모드를 넣자"로 정했다.
+
+| 결정 | 내용 | 이유 |
+| --- | --- | --- |
+| 단위 | 새 mode·playbook·skill 없이 "스타일"로 둔다. mode의 스타일 표, playbook 단계의 학술 분기, plan-talk·build-deck의 학술 참조, adapter의 두 번째 템플릿 | 흐름(만들기·고치기)과 사람의 역할이 같다. 두 번째 mode는 같은 요청을 두고 트리거가 겹친다 |
+| 계획 | `argument-template.md`: 논증 흐름, 장마다 역할·생각 한 걸음·밀도·원문 출처, `[n]` 발표자 노트 | 사용자의 학술 덱이 목차가 아니라 질문과 반례로 이어졌고 장마다 노트 문단이 있었다 |
+| 테마 | 흰 바탕, Noto Serif KR, 얇은 회색 선, 색은 표지에만. 엔진 강조 토큰도 검정 | 사용자 요청(흰 바탕, 학술 스타일). 영상은 산세리프라 `--serif` 한 줄로 바꾸는 변형을 문서에 둔다 |
+| 수식 | KaTeX를 덱의 `slides/vendor/`로 받는다. 저장소에는 예시 덱의 사본만 | 발표 컴퓨터에서 `file://`로 오프라인 동작. 글꼴과 같은 방식(새 덱 때 받기) |
+| 노트 | `aside.notes` + 덱 scenes.js의 N 토글. 엔진은 0.2.0 그대로 | **principle-content-before-engine**. 발표자 화면(두 창)은 두 번째 학술 덱이 필요로 할 때 엔진 후보 |
+| 검사 | 학술 덱 취향은 경고만. 실패는 기존 기계 검사 그대로 | 취향은 규칙이 아니다. 판정은 촬영본(**principle-judge-from-shots**) |
+
+기각: 별도 playbook `create-lecture`(단계가 같아 사본이 어긋난다), 새 principle(논증 순서는 plan-talk의 절차로 충분, 두 번째 사례에서 결정을 바꾸면 다시 검토), 기본 템플릿에 학술 class 섞기(제품 UI 부품과 함께 쓰이게 된다).
+
+검증: `test_tools.py` 19/19(학술 5건 포함), 예시 덱 `check_deck.py` 실패 0·경고 0, 10장 시트를 열어 본 기록(2026-12-14, Linux, Node 24, Chrome).
+
 ## 이름
 
 사용자가 후보(lectern, deckhand, limelight) 대신 `show-me`를 직접 정했다. 위치는 `~/Documents/harness/show-me`.
@@ -195,6 +212,7 @@ leaf skill과 principle의 자동 호출은 `false`다.
 | 글꼴 | Pretendard + JetBrains Mono를 로컬 복사 또는 내려받기 | 다른 글꼴 |
 | 공개 | 2026-11-26 사용자 요청으로 `github.com/ynginkim/show-me`에 public으로 게시했다(main만, 커밋 작성자 ynginkim@gmail.com) | 릴리스 태그 발행 시점 |
 | harness-family 등재 | 하지 않음 | README 표와 호환성 표에 넣을지 |
+| 학술 스타일 | 세리프 글, 색은 표지에만, `--mark`(진한 빨강)은 한 장 한 단어까지 허용 | 영상처럼 산세리프·빨강 강조 하나를 기본으로 할지 |
 
 ## 확인하지 못한 것
 
@@ -203,4 +221,7 @@ leaf skill과 principle의 자동 호출은 `false`다.
 | 새 세션 라우팅(mode → create-deck 읽기, 원문 단계) | unverified | 사용자 승인 뒤 Claude Code 새 세션 1회, `.agents/skills/verify-show-me`의 Drive 절차로 실행하고 이 문서의 검증 기록에 적는다 |
 | 실제 강의 한 편을 show-me로 처음부터 만들기 | unverified | 다음 강의에서 `create-deck`으로 만들고 제작노트의 막힌 단계를 absorb-feedback으로 반영한다 |
 | 가로 플레이어·자동 재생의 현장 동작(소리 있는 자동 재생 정책) | unverified | 발표 컴퓨터의 Chrome에서 키로 넘겨 들어갔을 때 소리와 함께 재생되는지 사람이 확인한다 |
+| 학술 모드 라우팅(학술 강의 요청 → `academic`, 그 밖 → 기본) | unverified | 새 세션에서 학술 요청 1회, 일반 요청 1회로 스타일 선택과 `--style academic` 사용을 확인하고 검증 기록에 적는다 |
+| 사용자 취향 문서(Academic Slide Taste) 원문 반영 | 미반영. 이번 작업에서 원문 파일을 읽지 못했다 | 원문을 `skills/build-deck/references/academic-taste.md`로 그대로 넣고 `academic.md`에서 "참고해서 판단" 문서로 잇는다 |
+| 실제 학술 강의 한 편을 학술 모드로 만들기 | unverified | 다음 수업 덱을 `create-deck` + `academic`으로 만들고 막힌 단계를 반영한다 |
 | Windows·Linux 촬영 | unverified | 그 환경에서 `preflight.py`와 `test_tools.py`를 실행한다(Chrome 경로와 한글 시트 글꼴) |

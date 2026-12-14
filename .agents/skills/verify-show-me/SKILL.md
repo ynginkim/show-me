@@ -16,6 +16,7 @@ Status: draft. 구조·도구·회귀·설치 경로는 2026-11-26에 실행했�
 | 검사 키트 사본 | 위 검사와 `python3 scripts/selftest.py` |
 | 스크립트(`skills/resolve-show-me-tools/scripts/`) | `python3 scripts/test_tools.py`(오류 주입 포함). 촬영 도구가 없으면 `--no-browser`와 그 사실 |
 | 엔진(`assets/engine/`) | `test_tools.py`, 샘플 덱 `check_deck.py`, 로컬 v2 회귀(`.work/regress-v2/run.sh`, 있을 때만). 엔진을 바꾸면 `examples/sample-deck/slides/engine/`에도 복사한다(copies 검사) |
+| 학술 모드(템플릿·`check_deck.py` 학술 검사·예시 덱) | `test_tools.py`(학술 5건), `check_deck.py examples/academic-deck` 실패 0·경고 0과 시트 열람. 템플릿을 바꾸면 예시 덱의 `deck.css`도 맞춘다 |
 | 설치 자원·참조 | 커밋 뒤 깨끗한 clone에서 `python3 scripts/install_smoke.py <clone> --dest <새 빈 폴더>` |
 | mode·playbook 라우팅 | 새 Claude Code 세션 경로 시험(아래) |
 

@@ -23,7 +23,10 @@
       "skills/*/references/*.md",
       "examples/sample-deck/talk.md",
       "examples/sample-deck/slides/index.html",
-      "examples/sample-deck/slides/scenes.js"
+      "examples/sample-deck/slides/scenes.js",
+      "examples/academic-deck/talk.md",
+      "examples/academic-deck/slides/index.html",
+      "examples/academic-deck/slides/scenes.js"
     ],
     "forbidden": [
       "/Users/",
@@ -47,6 +50,14 @@
     {
       "source": "skills/resolve-show-me-tools/assets/engine/show-me.css",
       "target": "examples/sample-deck/slides/engine/show-me.css"
+    },
+    {
+      "source": "skills/resolve-show-me-tools/assets/engine/show-me.js",
+      "target": "examples/academic-deck/slides/engine/show-me.js"
+    },
+    {
+      "source": "skills/resolve-show-me-tools/assets/engine/show-me.css",
+      "target": "examples/academic-deck/slides/engine/show-me.css"
     }
   ],
   "command_snapshots": [
@@ -55,7 +66,8 @@
       "snapshot": "docs/command-snapshot.md",
       "commands": [
         "python3 $D/preflight.py",
-        "python3 $D/new_deck.py <프로젝트> --title \"제목\" --kicker \"20분 강의 · …\" [--no-fonts]"
+        "python3 $D/new_deck.py <프로젝트> --title \"제목\" --kicker \"20분 강의 · …\" [--no-fonts]",
+        "python3 $D/new_deck.py <프로젝트> --style academic --title \"제목\" --kicker \"학술 강의 · …\" [--no-math] [--no-fonts]"
       ]
     },
     {
@@ -81,5 +93,5 @@
       ]
     }
   ],
-  "version": "0.1.0-dev"
+  "version": "0.2.0-dev"
 }

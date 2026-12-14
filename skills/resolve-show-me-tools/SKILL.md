@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 입력은 작업 폴더와(있으면) 덱 프로젝트 폴더다. 결과는 `D`의 실제 절대 경로, 환경 점검 결과(`can`, `todo`), 만든 덱 경로 또는 엔진 갱신 결과다. 다른 leaf는 제목 바로 아래에서 이 파일을 읽고 여기서 정한 경로로 명령을 실행한다. 이 skill은 원자료를 바꾸거나 지우지 않는다.
 
-이 폴더가 실행 자원을 한 벌 소유한다. 스크립트는 `scripts/`, 엔진과 새 덱 템플릿은 `assets/engine/`, `assets/template/`이다. `new_deck.py`·`check_deck.py`가 `scripts/../assets`에서 엔진을 찾으므로 두 폴더의 상대 배치를 바꾸지 않는다. 라이선스는 저장소의 MIT다.
+이 폴더가 실행 자원을 한 벌 소유한다. 스크립트는 `scripts/`, 엔진과 새 덱 템플릿은 `assets/engine/`, `assets/template/`(기본), `assets/template-academic/`(학술)이다. `new_deck.py`·`check_deck.py`가 `scripts/../assets`에서 엔진을 찾으므로 두 폴더의 상대 배치를 바꾸지 않는다. 라이선스는 저장소의 MIT다.
 
 ## D
 
@@ -39,6 +39,12 @@ python3 $D/new_deck.py <프로젝트> --title "제목" --kicker "20분 강의 ·
 
 `<프로젝트>/slides/`(index.html, deck.css, scenes.js, engine/, fonts/, media/)와 `<프로젝트>/qa/deck/`을 만든다. 다시 실행해도 index.html·deck.css·scenes.js를 덮어쓰지 않는다. 글꼴(Pretendard, JetBrains Mono, SIL OFL)은 로컬에 있으면 복사하고 없으면 jsdelivr에서 내려받는다(약 2.3 MB). 확보한 글꼴만 `fonts/fonts.css`에 적어 없는 파일이 요청 실패로 남지 않게 한다. `--no-fonts`는 시스템 글꼴을 쓴다.
 
+```bash
+python3 $D/new_deck.py <프로젝트> --style academic --title "제목" --kicker "학술 강의 · …" [--no-math] [--no-fonts]
+```
+
+학술 덱은 `assets/template-academic/`에서 시작한다(`<html data-style="academic">`, 흰 바탕, 장마다 `data-role`과 `aside.notes`). 글꼴에 Noto Serif KR 400·700(SIL OFL, 약 15 MB)을 더하고, KaTeX(MIT)를 npm 묶음에서 받아 `slides/vendor/katex/`에 둔다(약 0.6 MB). `--no-math`이거나 받지 못하면 새 index.html에서 KaTeX 블록을 빼서 없는 파일 요청이 남지 않게 한다. 결과 JSON의 `math`가 그 결과다.
+
 ## 엔진 갱신
 
 덱은 만들 때의 엔진 사본(`slides/engine/`)으로 동작한다. 설치본이 새 버전이어도 사용자가 요청하지 않으면 바꾸지 않는다. 요청하면 다음 순서를 지킨다.
@@ -52,7 +58,7 @@ python3 $D/new_deck.py <프로젝트> --title "제목" --kicker "20분 강의 ·
 | 명령 | 하는 일 | 쓰는 leaf |
 | --- | --- | --- |
 | `python3 $D/preflight.py [--install]` | 환경 점검, 승인 뒤 playwright-core 설치 | 모든 playbook 1단계 |
-| `python3 $D/new_deck.py <프로젝트> [--title] [--no-fonts] [--update-engine]` | 새 덱, 엔진 갱신 | create-deck, revise-deck |
+| `python3 $D/new_deck.py <프로젝트> [--title] [--style show-me\|academic] [--no-math] [--no-fonts] [--update-engine]` | 새 덱(기본·학술), 엔진 갱신 | create-deck, revise-deck |
 | `python3 $D/prep_media.py video\|image\|thumbs\|poster\|list …` | 원자료 변환과 출처 기록 | prepare-media |
 | `python3 $D/import_lightplay.py <Lightplay 프로젝트> <덱 프로젝트> [--dry-run]` | Lightplay 납품 영상·포스터·자막·장면 시각 가져오기 | link-lightplay |
 | `python3 $D/check_deck.py <프로젝트> [--baseline <shots>] [--actions <json>] [--frags] [--only 3,5] [--no-shoot]` | 정적 검사, 촬영, 시트, 비교, 보고서 | check-deck |

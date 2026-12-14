@@ -1,0 +1,16 @@
+{
+ "files": [
+  {
+   "file": "media/eratosthenes_map.jpg",
+   "kind": "image",
+   "source": "sources/bunbury_1883_eratosthenes_map.jpg",
+   "source_sha256": "67c55cc75386251025c4bb2c67ea3491f4acebada3bc75ff99ad24e568d44c8a",
+   "bytes": 197715,
+   "made": "2026-12-14T16:04:29",
+   "share": "ok",
+   "cmd": "image sources/bunbury_1883_eratosthenes_map.jpg slides/media/eratosthenes_map.jpg --width 1400 --q 82",
+   "width": 1400,
+   "height": 852
+  }
+ ]
+}
