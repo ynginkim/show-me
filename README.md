@@ -24,7 +24,7 @@ Claude Code와 Codex에서 쓰는 강의·발표 자료 하네스.
 - **실물이 도는 슬라이드.** 휴대폰 녹화는 장(chapter)으로 나눠 필요한 곳만 틀고, 긴 문서 캡처는 줄이지 않고 스크롤하고, 실제 페이지는 LIVE 링크로 연다.
 - **시간을 지키는 덱.** 구간마다 시간 예산을 정한다. 발표 중 T를 누르면 구간 타이머가 켜지고, 예산에 가까워지면 주황, 넘기면 빨강으로 알려 준다. Shift+T는 0으로 되돌리고, B는 화면을 잠시 끈다.
 - **말한 다음에 보여 주는 장.** 한 장 안의 요소를 →로 하나씩 꺼내고(예: 내가 한 말 → 그래서 나온 화면), 녹음 한 줄을 버튼으로 그 자리에서 들려준다.
-- **학술 강의 모드.** 수업·세미나·논문 발표는 흰 바탕에 검은 세리프 글, 색은 표지에만 쓰는 `academic` 스타일로 만든다. 목차 대신 질문에서 반례와 새 질문을 거쳐 답으로 돌아오는 논증 흐름으로 짜고, 장마다 역할과 발표자 노트를 붙이며, 수식은 KaTeX로 그린다.
+- **학술 강의 모드.** 수업·세미나·논문 발표는 흰 바탕에 검은 산세리프 글, 빨강 강조 하나만 쓰는 `academic` 스타일로 만든다. 목차 대신 질문에서 반례와 새 질문을 거쳐 답으로 돌아오는 논증 흐름으로 짜고, 장마다 역할과 발표자 노트를 붙이며, 수식은 KaTeX로 그린다.
 - **다시 고칠 수 있는 폴더.** 발표에 들고 가는 `slides/` 하나와 함께 계획(`talk.md`), 미디어 출처(`media.json`), 촬영 검사 기록(`qa/deck/`)을 남긴다.
 
 PPTX·Keynote·Google Slides 파일, PDF 유인물만 만드는 일, 영상 제작 자체는 이 하네스의 범위가 아니다. 영상은 Lightplay가 만들고, show-me는 그 결과를 가져와 슬라이드 안에서 튼다.
@@ -35,9 +35,9 @@ PPTX·Keynote·Google Slides 파일, PDF 유인물만 만드는 일, 영상 제�
 
 *`examples/sample-deck`을 show-me의 검사 도구(`check_deck.py`)로 찍은 7장. 장으로 나눈 휴대폰 녹화, 스크롤하는 문서, 들어오면 재생되는 영상, 들어올 때마다 다시 그리는 도식, 눌러서 이동하는 이야기 카드.* 브라우저로 `examples/sample-deck/slides/index.html`을 열면 직접 넘겨 볼 수 있다.
 
-<p align="center"><img src="assets/academic-deck.jpg" alt="show-me 학술 모드 예시 덱 10장을 검사 도구로 찍은 시트. 남색 표지, 가운데 질문, 왼쪽 정렬 설명과 얇은 선 도식, 분수 수식, 1883년 복원 지도와 출처 줄, 두 칸 반례, 새 질문, 수식 비교, 연대, 회수" width="100%"></p>
+<p align="center"><img src="assets/academic-deck.jpg" alt="show-me 학술 모드 예시 덱 10장을 검사 도구로 찍은 시트. 흰 바탕 표지와 짧은 빨강 선, 가운데 질문, 왼쪽 정렬 설명과 얇은 선 도식, 분수 수식, 1883년 복원 지도와 출처 줄, 두 칸 반례, 새 질문, 수식 비교, 연대, 회수" width="100%"></p>
 
-*학술 모드 예시 `examples/academic-deck`(에라토스테네스의 측정, 10장). 표지에만 색이 있고, 한 문장 장과 수식·근거 장이 번갈아 나온다. 근거 장 아래에는 출처 한 줄이 있다.*
+*학술 모드 예시 `examples/academic-deck`(에라토스테네스의 측정, 10장). 흰 바탕에 산세리프 글, 빨강은 표지의 짧은 선과 3장 도식의 라벨 하나에만 있고, 한 문장 장과 수식·근거 장이 번갈아 나온다. 근거 장 아래에는 출처 한 줄이 있다.*
 
 ## 왜 show-me인가
 
@@ -72,7 +72,7 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 
 덱을 찍어 검사하려면 Node 18 이상, 시스템 Chrome, playwright-core가 필요하다. 첫 실행 때 에이전트가 `preflight.py`로 점검하고, 승인하면 설치본의 scripts 폴더 안에 playwright-core를 받는다(npm, 약 14 MB, 브라우저는 내려받지 않음). 영상 변환에는 ffmpeg, 이미지 변환·시트·비교에는 Python Pillow·numpy가 필요하다.
 
-글꼴(Pretendard, JetBrains Mono, SIL OFL)은 새 덱을 만들 때 로컬에서 복사하거나 내려받아 그 덱의 `slides/fonts/`에 둔다. 학술 덱은 Noto Serif KR(SIL OFL, 약 15 MB)을 더하고, KaTeX(MIT, 약 0.6 MB)를 `slides/vendor/katex/`에 받는다. 설치본은 복사본이다. 이 저장소가 바뀌면 다시 설치한다.
+글꼴(Pretendard, JetBrains Mono, SIL OFL)은 새 덱을 만들 때 로컬에서 복사하거나 내려받아 그 덱의 `slides/fonts/`에 둔다. 학술 덱은 같은 글꼴을 쓰고, KaTeX(MIT, 약 0.6 MB)를 `slides/vendor/katex/`에 받는다. 설치본은 복사본이다. 이 저장소가 바뀌면 다시 설치한다.
 
 </details>
 

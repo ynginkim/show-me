@@ -45,7 +45,7 @@ disable-model-invocation: false
 | 스타일 | 고르는 때 | 달라지는 것 |
 | --- | --- | --- |
 | `show-me`(기본) | 녹화·캡처·링크 같은 실물을 보여 주는 강의, 사내 강의, 시연 | 지금까지의 흐름 그대로 |
-| `academic` | 학술 강의, 대학 수업, 세미나, 논문·연구 발표처럼 질문과 논증을 따라가는 강의. 또는 사용자가 "학술 스타일", "흰 바탕 강의 슬라이드", "academic"을 말할 때 | 논증 흐름 계획(`../plan-talk/references/argument-template.md`), `new_deck.py --style academic`, 흰 바탕·세리프·색은 표지에만(`../build-deck/references/academic.md`), 장마다 역할과 발표자 노트, 학술 덱 취향 경고 |
+| `academic` | 학술 강의, 대학 수업, 세미나, 논문·연구 발표처럼 질문과 논증을 따라가는 강의. 또는 사용자가 "학술 스타일", "흰 바탕 강의 슬라이드", "academic"을 말할 때 | 논증 흐름 계획(`../plan-talk/references/argument-template.md`), `new_deck.py --style academic`, 흰 바탕·산세리프·빨강 강조 하나(`../build-deck/references/academic.md`), 장마다 역할과 발표자 노트, 학술 덱 취향 경고 |
 
 - 요청에 신호가 없으면 `show-me`다. 실물 시연과 논증이 섞이면 청중이 강의 뒤에 기억할 것이 "보여 준 화면"인지 "따라온 논증"인지로 정하고, 정한 이유를 `talk.md`에 한 줄 남긴다. 묻지 않는다.
 - 이미 만든 덱은 `<html data-style="academic">`이 있으면 `academic`이다. 고칠 때 스타일을 바꾸지 않는다. 바꾸라는 요청은 새 덱으로 만든다.

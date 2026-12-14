@@ -13,8 +13,7 @@ The deck engine (`skills/resolve-show-me-tools/assets/engine/`) and the starter 
 ## Fonts
 
 No font files are bundled. `new_deck.py` copies or downloads [Pretendard](https://github.com/orioncactus/pretendard) (variable, via jsdelivr `pretendard@1.3.9`) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (`v2.304`), both under the SIL Open Font License 1.1, into each deck's `slides/fonts/`. Keep their licenses with decks you redistribute. Fonts you add to a deck need their own license records.
-
-Academic decks (`new_deck.py --style academic`) also get [Noto Serif KR](https://github.com/notofonts/noto-cjk) Regular and Bold (SubsetOTF from the `Serif2.003` tag via jsdelivr, about 15 MB, SIL Open Font License 1.1), copied from local font folders when present. They are not bundled here either.
+ Academic decks (`new_deck.py --style academic`) use the same Pretendard and JetBrains Mono files as other decks.
 
 ## KaTeX
 

@@ -43,7 +43,7 @@ python3 $D/new_deck.py <프로젝트> --title "제목" --kicker "20분 강의 ·
 python3 $D/new_deck.py <프로젝트> --style academic --title "제목" --kicker "학술 강의 · …" [--no-math] [--no-fonts]
 ```
 
-학술 덱은 `assets/template-academic/`에서 시작한다(`<html data-style="academic">`, 흰 바탕, 장마다 `data-role`과 `aside.notes`). 글꼴에 Noto Serif KR 400·700(SIL OFL, 약 15 MB)을 더하고, KaTeX(MIT)를 npm 묶음에서 받아 `slides/vendor/katex/`에 둔다(약 0.6 MB). `--no-math`이거나 받지 못하면 새 index.html에서 KaTeX 블록을 빼서 없는 파일 요청이 남지 않게 한다. 결과 JSON의 `math`가 그 결과다.
+학술 덱은 `assets/template-academic/`에서 시작한다(`<html data-style="academic">`, 흰 바탕, 장마다 `data-role`과 `aside.notes`). 글꼴은 기본 덱과 같은 Pretendard·JetBrains Mono이고(산세리프), KaTeX(MIT)를 npm 묶음에서 받아 `slides/vendor/katex/`에 둔다(약 0.6 MB). `--no-math`이거나 받지 못하면 새 index.html에서 KaTeX 블록을 빼서 없는 파일 요청이 남지 않게 한다. 결과 JSON의 `math`가 그 결과다.
 
 ## 엔진 갱신
 

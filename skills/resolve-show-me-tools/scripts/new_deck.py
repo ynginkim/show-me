@@ -4,8 +4,8 @@
 usage: new_deck.py <project> [--title "제목"] [--kicker "20분 강의 · ..."] [--style show-me|academic] [--no-math] [--no-fonts] [--update-engine]
 
 Creates <project>/slides/{index.html, deck.css, scenes.js, engine/, fonts/, media/} and <project>/qa/deck/.
-- --style academic: the starter is assets/template-academic/ (white page, serif text, argument roles, speaker notes)
-  and the fonts add Noto Serif KR 400/700. KaTeX (MIT) is copied into slides/vendor/katex/ from the npm tarball
+- --style academic: the starter is assets/template-academic/ (white page, sans-serif text, one red accent, argument roles, speaker notes).
+- KaTeX (MIT) is copied into slides/vendor/katex/ from the npm tarball
   unless --no-math or the download fails; then the KaTeX block is removed from the new index.html so no request fails.
 - Never overwrites index.html, deck.css, scenes.js (the deck owns them after creation).
 - engine/: copied from this skill's assets. If the deck already has an engine that differs, it is left alone and
@@ -22,12 +22,6 @@ ASSETS = HERE.parent / 'assets'
 LOCAL_DIRS = [Path.home() / 'Library/Fonts', Path('/Library/Fonts'), Path.home() / '.local/share/fonts', Path('/usr/share/fonts')]
 KATEX = '0.16.22'
 KATEX_URL = f'https://registry.npmjs.org/katex/-/katex-{KATEX}.tgz'
-SERIF_FONTS = [
-    ('NotoSerifKR-Regular.otf', 'Noto Serif KR Deck', '300 500', ['NotoSerifKR-Regular.otf'],
-     'https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@Serif2.003/Serif/SubsetOTF/KR/NotoSerifKR-Regular.otf'),
-    ('NotoSerifKR-Bold.otf', 'Noto Serif KR Deck', '600 900', ['NotoSerifKR-Bold.otf'],
-     'https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@Serif2.003/Serif/SubsetOTF/KR/NotoSerifKR-Bold.otf'),
-]
 FONTS = [  # (file name in fonts/, family, weight, local file names to look for, download url)
     ('PretendardVariable.woff2', 'Pretendard', '45 920', ['PretendardVariable.woff2', 'PretendardVariable.ttf'],
      'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2'),
@@ -78,7 +72,7 @@ def setup_fonts(fdir: Path, fonts=FONTS):
                     continue
         fmt = 'woff2-variations' if fname.endswith('.woff2') and fam == 'Pretendard' else ('woff2' if fname.endswith('.woff2') else ('opentype' if fname.endswith('.otf') else 'truetype'))
         faces.append(f'@font-face {{ font-family: "{fam}"; src: url("{fname}") format("{fmt}"); font-weight: {wt}; }}')
-    (fdir / 'fonts.css').write_text('/* new_deck.py가 만든다. 실제로 있는 글꼴만 적는다(SIL OFL: Pretendard, JetBrains Mono, 학술 덱은 Noto Serif KR). */\n' + '\n'.join(faces) + '\n')
+    (fdir / 'fonts.css').write_text('/* new_deck.py가 만든다. 실제로 있는 글꼴만 적는다(SIL OFL: Pretendard, JetBrains Mono). */\n' + '\n'.join(faces) + '\n')
     return len(faces), notes
 
 
@@ -167,7 +161,7 @@ def main():
             engine['note'] = '덱의 엔진이 설치본과 다르다. 그대로 두었다. 갱신하려면 --update-engine(수정 전 촬영본을 먼저 남긴다)'
     fonts = {'skipped': True}
     if not a.no_fonts:
-        n, notes = setup_fonts(sl / 'fonts', FONTS + (SERIF_FONTS if academic else []))
+        n, notes = setup_fonts(sl / 'fonts', FONTS)
         fonts = {'faces': n, 'notes': notes}
     elif not (sl / 'fonts' / 'fonts.css').exists():
         (sl / 'fonts').mkdir(exist_ok=True)
