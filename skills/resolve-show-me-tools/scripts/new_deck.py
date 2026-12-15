@@ -14,7 +14,7 @@ Creates <project>/slides/{index.html, deck.css, scenes.js, engine/, fonts/, medi
   otherwise downloaded (jsdelivr). Only fonts actually present are written to fonts/fonts.css, so a missing font
   never becomes a failed request. --no-fonts skips this (system fonts are used).
 Prints a JSON summary."""
-import argparse, datetime, filecmp, json, re, shutil, subprocess
+import argparse, datetime, filecmp, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -76,33 +76,50 @@ def setup_fonts(fdir: Path, fonts=FONTS):
     return len(faces), notes
 
 
+KATEX_REQUIRED = ('katex.min.js', 'katex.min.css', 'auto-render.min.js')
+
+
+def katex_complete(vdir: Path):
+    """Installed only when the script, stylesheet, auto-render and at least one woff2 font are all present."""
+    fonts = vdir / 'fonts'
+    return all((vdir / f).is_file() and (vdir / f).stat().st_size > 0 for f in KATEX_REQUIRED)         and fonts.is_dir() and any(fonts.glob('*.woff2'))
+
+
 def setup_katex(vdir: Path):
-    """Copy KaTeX's minified script, auto-render, stylesheet and woff2 fonts from the npm tarball. Returns a note or None on failure."""
+    """Copy KaTeX's minified script, auto-render, stylesheet and woff2 fonts from the npm tarball.
+    Returns a note, or None on any failure (curl missing, network error, broken or partial archive).
+    On failure the vendor/katex folder is removed, so a partial copy is never left behind or mistaken for an install."""
     import tarfile, tempfile
-    if (vdir / 'katex.min.js').exists() and (vdir / 'katex.min.css').exists():
-        return f'vendor/katex: 이미 있다'
-    with tempfile.TemporaryDirectory() as td:
-        tgz = Path(td) / 'katex.tgz'
-        r = subprocess.run(['curl', '-sfL', '--max-time', '90', '-o', str(tgz), KATEX_URL], capture_output=True)
-        if r.returncode or not tgz.exists():
-            return None
-        try:
-            with tarfile.open(tgz) as tf:
-                want = {'package/dist/katex.min.js': 'katex.min.js', 'package/dist/katex.min.css': 'katex.min.css',
-                        'package/dist/contrib/auto-render.min.js': 'auto-render.min.js', 'package/LICENSE': 'LICENSE'}
-                (vdir / 'fonts').mkdir(parents=True, exist_ok=True)
-                for m in tf.getmembers():
-                    if not m.isfile():
-                        continue
-                    if m.name in want:
-                        dst = vdir / want[m.name]
-                    elif m.name.startswith('package/dist/fonts/') and m.name.endswith('.woff2'):
-                        dst = vdir / 'fonts' / Path(m.name).name
-                    else:
-                        continue
-                    dst.write_bytes(tf.extractfile(m).read())
-        except (tarfile.TarError, OSError):
-            return None
+    if katex_complete(vdir):
+        return 'vendor/katex: 이미 있다'
+    ok = False
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            tgz = Path(td) / 'katex.tgz'
+            r = subprocess.run(['curl', '-sfL', '--max-time', '90', '-o', str(tgz), KATEX_URL], capture_output=True)
+            if r.returncode == 0 and tgz.exists():
+                with tarfile.open(tgz) as tf:
+                    want = {'package/dist/katex.min.js': 'katex.min.js', 'package/dist/katex.min.css': 'katex.min.css',
+                            'package/dist/contrib/auto-render.min.js': 'auto-render.min.js', 'package/LICENSE': 'LICENSE'}
+                    (vdir / 'fonts').mkdir(parents=True, exist_ok=True)
+                    for m in tf.getmembers():
+                        if not m.isfile():
+                            continue
+                        if m.name in want:
+                            dst = vdir / want[m.name]
+                        elif m.name.startswith('package/dist/fonts/') and m.name.endswith('.woff2'):
+                            dst = vdir / 'fonts' / Path(m.name).name
+                        else:
+                            continue
+                        dst.write_bytes(tf.extractfile(m).read())
+                ok = katex_complete(vdir)
+    except (OSError, tarfile.TarError, EOFError) as e:  # OSError covers a missing curl (FileNotFoundError)
+        print(f'경고: KaTeX를 받지 못했다 ({type(e).__name__}: {e})', file=sys.stderr)
+    if not ok:
+        shutil.rmtree(vdir, ignore_errors=True)
+        if vdir.parent.exists() and not any(vdir.parent.iterdir()):
+            vdir.parent.rmdir()
+        return None
     return f'vendor/katex: KaTeX {KATEX} (MIT) 내려받음 ({KATEX_URL})'
 
 

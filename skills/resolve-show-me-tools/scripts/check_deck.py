@@ -30,6 +30,7 @@ class DeckParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.slides, self.refs, self.config_text, self._in_cfg, self.players = [], [], None, False, []
         self.style, self.text, self._notes, self._skip = None, [], 0, 0
+        self._open, self._depth = False, 0  # inside a <section class="slide">; nested <section> depth
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -39,13 +40,16 @@ class DeckParser(HTMLParser):
         if tag == 'section' and 'slide' in cls:
             self.slides.append({k[5:]: v for k, v in a.items() if k.startswith('data-')})
             self.text.append({'chars': 0, 'notes': False, 'source': False, 'evidence': 'evidence' in cls, 'ui': set(), 'emoji': 0})
+            self._open, self._depth = True, 0
+        elif tag == 'section' and self._open:
+            self._depth += 1
         if tag in ('script', 'style'):
             self._skip += 1
-        if self.text and self._notes and tag == 'aside':
+        if self._open and self._notes and tag == 'aside':
             self._notes += 1
-        elif self.text and tag == 'aside' and 'notes' in cls:
+        elif self._open and tag == 'aside' and 'notes' in cls:
             self._notes, self.text[-1]['notes'] = 1, True
-        if self.text and not self._notes:
+        if self._open and not self._notes:
             t = self.text[-1]
             t['source'] |= bool({'source', 'src'} & set(cls))
             t['evidence'] |= 'evidence' in cls
@@ -65,11 +69,16 @@ class DeckParser(HTMLParser):
             self._skip -= 1
         if tag == 'aside' and self._notes:
             self._notes -= 1
+        if tag == 'section' and self._open:
+            if self._depth:
+                self._depth -= 1
+            else:
+                self._open, self._notes = False, 0  # slide closed: later elements (footers etc.) belong to no slide
 
     def handle_data(self, data):
         if self._in_cfg:
             self.config_text += data
-        elif self.text and not self._skip and not self._notes:
+        elif self._open and not self._skip and not self._notes:
             self.text[-1]['chars'] += len(re.sub(r'\s+', '', data))
             self.text[-1]['emoji'] += len(EMOJI.findall(data))
 

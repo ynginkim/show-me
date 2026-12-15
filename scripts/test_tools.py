@@ -15,7 +15,7 @@ Works on copies in a temporary folder; the repository and any Lightplay project 
    missing source line, missing speaker notes and a monotone run of sparse slides are warned (exit stays 0).
 4. import_lightplay: a fake Lightplay project is imported (share copy, chapters from timeline.json, provenance
    in media.json) and stays byte-identical; a folder without the contract exits 2."""
-import hashlib, json, shutil, subprocess, sys, tempfile
+import hashlib, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +94,54 @@ def main():
         r = run(PY, D / 'check_deck.py', mono, '--no-shoot')
         ws = ' '.join(json.loads((mono.parent / 'qa/deck/report.json').read_text())['warnings'])
         check('academic monotone density warned', r.returncode == 0 and '단조롭다' in ws and '빽빽한 장이 하나도 없다' in ws, ws)
+
+        # 6. review fixes (PR #1): KaTeX install failures and elements outside slides
+        nocurl = tmp / 'nocurl_bin'
+        nocurl.mkdir()
+        (nocurl / 'python3').symlink_to(sys.executable)
+        env = dict(os.environ, PATH=str(nocurl))
+        p = tmp / 'deck_nocurl'
+        rr = run(PY, D / 'new_deck.py', p, '--style', 'academic', '--title', '학술', '--no-fonts', env=env)
+        idx = (p / 'slides/index.html').read_text() if (p / 'slides/index.html').exists() else ''
+        out = json.loads(rr.stdout) if rr.returncode == 0 and rr.stdout.strip() else {}
+        check('academic deck is created without KaTeX when curl is missing',
+              rr.returncode == 0 and idx and 'katex' not in idx and '실패' in str(out.get('math'))
+              and not (p / 'slides/vendor/katex').exists(), rr.stderr[-300:])
+        part = tmp / 'deck_partial'
+        kv = part / 'slides/vendor/katex'
+        (kv / 'fonts').mkdir(parents=True)
+        for n in ('katex.min.js', 'katex.min.css'):
+            (kv / n).write_text('/* partial */')
+        (kv / 'fonts' / 'KaTeX_Main-Regular.woff2').write_bytes(b'wOF2')
+        rr = run(PY, D / 'new_deck.py', part, '--style', 'academic', '--title', '학술', '--no-fonts', env=env)
+        idx = (part / 'slides/index.html').read_text() if (part / 'slides/index.html').exists() else ''
+        check('partial KaTeX (auto-render missing) is not treated as installed',
+              rr.returncode == 0 and idx and 'katex' not in idx and not kv.exists(), rr.stderr[-300:])
+
+        def academic_rows(name, footer):
+            d = tmp / name / 'slides'
+            d.mkdir(parents=True)
+            slides = ('<section class="slide" data-role="질문"><div class="center"><p class="question">왜?</p></div><aside class="notes">[1] 노트</aside></section>'
+                      '<section class="slide evidence" data-role="근거"><h2 class="t">근거</h2><div class="evidence"><figure></figure>'
+                      '<div class="evidence-copy"><p class="claim">주장</p></div></div><aside class="notes">[2] 노트</aside></section>')
+            (d / 'index.html').write_text('<html data-style="academic"><body>' + slides + footer
+                                          + '<script type="application/json" id="showme-config">{"length": 600}</script></body></html>')
+            run(PY, D / 'check_deck.py', d.parent, '--no-shoot')
+            rep = json.loads((d.parent / 'qa/deck/report.json').read_text())
+            return rep['academic'], [w for w in rep['warnings'] if w.startswith('학술 덱')]
+        plain, plain_w = academic_rows('ac_footer_no', '')
+        foot, foot_w = academic_rows('ac_footer_yes', '<footer><p class="source">출처: 페이지 푸터</p></footer>')
+        check('footer after the last slide does not change char counts or the missing-source warning',
+              [r['chars'] for r in plain] == [r['chars'] for r in foot] and [r['source'] for r in plain] == [r['source'] for r in foot]
+              and any('출처 줄' in w for w in plain_w) and plain_w == foot_w, (plain, foot, plain_w, foot_w))
+        nested, _ = academic_rows('ac_nested', '')
+        d = tmp / 'ac_nested' / 'slides/index.html'
+        d.write_text(d.read_text().replace('<div class="evidence">', '<section class="inner"><div class="evidence">')
+                     .replace('<aside class="notes">[2]', '</section><aside class="notes">[2]'))
+        run(PY, D / 'check_deck.py', d.parent.parent, '--no-shoot')
+        rep = json.loads((tmp / 'ac_nested' / 'qa/deck/report.json').read_text())
+        check('a nested <section> inside a slide does not close the slide early',
+              rep['academic'][1]['chars'] == nested[1]['chars'] and rep['academic'][1]['notes'], (nested, rep['academic']))
 
         # 2. static faults
         clean = copy_sample(tmp, 'clean')
