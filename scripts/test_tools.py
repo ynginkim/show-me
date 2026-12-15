@@ -181,7 +181,9 @@ def main():
         (bd / 'slides/fonts/fake.woff2').write_bytes(b'wOF2' + bytes(3000))
         (bd / 'slides/fonts/fonts.css').write_text('@font-face { font-family: "Pretendard"; src: url("fake.woff2") format("woff2"); }\n')
         f = bd / 'slides/index.html'
-        f.write_text(f.read_text().replace('</h1>', '</h1><img src="media/doc.jpg" data-zoom="media/doc.jpg" alt="">', 1))
+        (bd / 'slides/katex.js').write_text('')
+        page = f.read_text().replace('</head>', '<script src="katex.js"></script></head>')
+        f.write_text(page.replace('</h1>', '</h1><img id="doc" width="40" src="media/doc.jpg" data-zoom="media/doc.jpg" alt="">', 1))
         r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'one.html', '--no-subset')
         one = (tmp / 'one.html').read_text() if (tmp / 'one.html').exists() else ''
         check('bundle_deck inlines css, js, images and fonts into one file',
@@ -191,7 +193,52 @@ def main():
         f.write_text(f.read_text().replace('</h1>', '</h1><img src="media/missing.png" alt="">', 1))
         r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'two.html', '--no-subset')
         check('bundle_deck exits 1 when a local file is missing', r.returncode == 1 and 'media/missing.png' in r.stdout, r.stdout)
+        payload = """const example = '<img src="media/doc.jpg">'; const css = 'url(ignored.png)';"""
+        (bd / 'slides/demo.js').write_text(payload)
+        (bd / 'slides/media/icon (1).svg').write_text('<svg/>')
+        (bd / 'slides/fonts/demo.css').write_text("""
+            @font-face { font-family: Test; src: url(fake.woff2), url(unused.ttf); }
+            figure { background: url( '../media/doc.jpg' ); }
+            /* url(ignored.png) */
+            figure::after { content: "url(example.png)"; filter: url('../media/icon (1).svg#blur'); }
+        """)
+        f.write_text(f"""<link href='fonts/demo.css' rel='stylesheet'><script src='demo.js'></script>
+            <style>main {{ background: url(media/doc.jpg); filter: url(#blur) }}</style>
+            <img src='media/doc.jpg'><p style='background:url("media/doc.jpg")'></p>
+            <a href='https://example.com'>link</a><img src="//example.com/img" data-zoom="//example.com/img"><img src='data:image/gif;base64,AA=='>
+            <script>{payload}</script>""")
+        r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'assets.html', '--no-subset')
+        assets = (tmp / 'assets.html').read_text()
+        check('bundle_deck inlines single-quoted assets, CSS files, style blocks and attributes',
+              r.returncode == 0 and assets.count('data:image/jpeg;base64,') == 4 and 'data:font/woff2;base64,' in assets
+              and re.search(r'data:image/svg\+xml;base64,[\w+/=]+#blur', assets),
+              r.stdout + r.stderr)
+        check('bundle_deck preserves scripts, external links, data URLs and fragments',
+              assets.count(payload) == 2 and all(x in assets for x in ('https://example.com', 'data-zoom="//example.com/img"', 'data:image/gif;base64,AA==', 'url(#blur)')))
+        (bd / 'slides/bad.css').write_text("p { background:url(missing.png) } @font-face { font-family: Test; src: url('bad.woff2') }")
+        f.write_text("""<link rel="stylesheet" href="bad.css"><img src='gone.jpg'>
+            <style>p { background:url("missing.svg") }</style><p style="background:url(bad.jpg)"></p>""")
+        r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'broken.html', '--no-subset')
+        check('bundle_deck fails and names every missing local image and font',
+              r.returncode == 1 and all(x in r.stdout for x in ('gone.jpg', 'missing.png', 'bad.woff2', 'missing.svg', 'bad.jpg')),
+              r.stdout + r.stderr)
         if browser:
+            r = run('node', '-e', """
+                const {chromium} = require(process.argv[1]);
+                (async () => {
+                  const browser = await chromium.launch({channel: 'chrome', headless: true});
+                  try {
+                    const page = await browser.newPage({offline: true});
+                    await page.goto(process.argv[2]);
+                    await page.locator('#doc').click({timeout: 3000});
+                    const zoom = page.locator('#lb.on img');
+                    await zoom.evaluate(img => img.decode(), null, {timeout: 3000});
+                    if (await zoom.getAttribute('src') !== await page.locator('#doc').getAttribute('src'))
+                      throw Error('zoomed image differs from the embedded image');
+                  } finally { await browser.close(); }
+                })();
+            """, pf['caps']['playwright_core'], (tmp / 'one.html').as_uri())
+            check('bundle_deck zoom opens offline with scripts in the head', r.returncode == 0, r.stderr[-500:])
             r = run('node', ROOT / 'scripts/test_builds.mjs')
             check('builds.js in Chrome: steps forward/back, re-entry, revealAll, move, custom motion, reduced motion',
                   r.returncode == 0 and 'all passed' in r.stdout, r.stdout[-1500:] + r.stderr[-500:])

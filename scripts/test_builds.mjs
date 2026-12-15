@@ -62,7 +62,9 @@ for (const reduced of [false, true]) {
     const s = document.querySelector('.slide.active'), op = id => +getComputedStyle(document.getElementById(id)).opacity;
     return { idx: typeof ShowMe.current === 'function' ? ShowMe.current() : ShowMe.current, now: s.dataset.now, steps: s.dataset.steps, p1: op('p1'), p2: op('p2'), f1: getComputedStyle(document.getElementById('f1')).color,
       anims: document.getAnimations().filter(a => a.playState === 'running' && !(a instanceof CSSTransition)).length, fx: document.querySelectorAll('.fx').length,
-      key: document.getElementById('key').style.transform, note2: document.querySelector('[data-note="2"]').classList.contains('now') };
+      transitions: document.getAnimations().filter(a => a instanceof CSSTransition && a.effect.target.closest('[data-step], [data-at]')).length,
+      key: document.getElementById('key').style.transform, keyPose: getComputedStyle(document.getElementById('key')).transform,
+      note2: document.querySelector('[data-note="2"]').classList.contains('now') };
   });
   const tag = reduced ? 'reduced: ' : '';
   if (!reduced) {
@@ -73,7 +75,7 @@ for (const reduced of [false, true]) {
     check('unknown data-motion warns', warns.some(w => w.includes('bogus')), warns);
     await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60);
     a = await st();
-    check('→ step 1: shown, focus red, motions running, fall makes fx', a.now === '1' && a.f1 === 'rgb(210, 34, 47)' && a.anims > 0 && a.fx === 2, a);
+    check('→ step 1: shown, focus red, motions running, fall makes fx', a.now === '1' && a.f1 === 'rgb(210, 34, 47)' && a.anims > 0 && a.transitions > 0 && a.fx === 2, a);
     await page.waitForTimeout(1800);
     a = await st();
     check('fall fx removed after finishing', a.fx === 0 && a.anims === 0, a);
@@ -88,15 +90,43 @@ for (const reduced of [false, true]) {
     await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(100);
     a = await st();
     check('← back one step: move undone, nothing animates', a.now === '2' && a.key === '' && a.anims === 0, a);
-    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1000); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
+    await page.evaluate(() => ShowMe.revealAll());
+    a = await st();
+    check('revealAll with just the move left skips its animation', a.now === '3' && a.key !== '' && a.anims === 0, a);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    a = await st();
+    check('→ replays the move after stepping back', a.now === '3' && a.anims > 0, a);
+    await page.keyboard.press('ArrowLeft');
+    a = await st();
+    check('← during move restores the original position immediately', a.now === '2' && a.keyPose === 'none' && a.anims === 0, a);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
     a = await st();
     check('after the last step → goes to the next slide', a.idx === 2, a);
     await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(150);
     a = await st();
     check('back into the slide shows every step at once, with no motion', a.idx === 1 && a.now === '3' && a.p2 === 1 && a.anims === 0 && a.key !== '', a);
-    await page.evaluate(() => { ShowMe.go(2); ShowMe.go(1); ShowMe.revealAll(); }); await page.waitForTimeout(100);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
     a = await st();
-    check('revealAll (print/shoot) shows the final state with no motion', a.now === '3' && a.p1 > 0.3 && a.p2 === 1 && a.anims === 0, a);
+    check('← restores text and focus without a transition', a.now === '1' && a.p1 === 1 && a.p2 === 0 && a.transitions === 0, a);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    a = await st();
+    check('→ restarts the fall', a.now === '1' && a.fx === 2, a);
+    await page.keyboard.press('End');
+    a = await st();
+    check('leaving during fall clears effects and cancels motion', a.idx === 2 && a.fx === 0 && a.anims === 0 && a.transitions === 0, a);
+    await page.keyboard.press('Home');
+    a = await st();
+    check('entering forwards hides steps immediately', a.now === '0' && a.p1 === 0 && a.transitions === 0, a);
+    await page.keyboard.press('ArrowRight');
+    a = await st();
+    check('→ starts text and fall motion before revealAll', a.transitions > 0 && a.fx === 2, a);
+    await page.evaluate(() => ShowMe.revealAll());
+    a = await st();
+    check('revealAll (print/shoot) shows the final state with no motion', a.now === '3' && Math.abs(a.p1 - 0.32) < 0.01 && a.p2 === 1 && a.anims === 0 && a.transitions === 0 && a.fx === 0, a);
   } else {
     await page.keyboard.press('ArrowRight'); await page.waitForTimeout(30);
     let a = await st();
