@@ -13,6 +13,7 @@ python3 $D/import_lightplay.py <Lightplay 프로젝트> <덱 프로젝트> --dry
 python3 $D/check_deck.py <프로젝트> --baseline <기준 폴더>/shots
 python3 $D/check_deck.py <프로젝트> --no-shoot
 python3 $D/prep_media.py list <프로젝트>/slides/media
+python3 $D/bundle_deck.py <프로젝트> -o <프로젝트>/dist-single/deck.html
 ```
 
 ## preflight.py
@@ -75,7 +76,7 @@ options:
 ```text
 usage: check_deck.py [-h] [--out OUT] [--pw PW] [--baseline BASELINE]
                      [--actions ACTIONS] [--only ONLY] [--no-shoot]
-                     [--no-auto]
+                     [--no-auto] [--frags]
                      target
 
 positional arguments:
@@ -90,6 +91,8 @@ options:
   --only ONLY
   --no-shoot
   --no-auto
+  --frags              also shoot each slide before its data-frag elements
+                       appear (sNN_a.png)
 ```
 
 ## compare_shots.py
@@ -125,4 +128,28 @@ options:
 
 ```text
 usage: node shoot.mjs --deck <slides/index.html> --out <dir> [--pw <dir>] [--actions <json>]
+       [--no-auto] [--no-freeze] [--wait 1300] [--wait-for 10:4600,...] [--only 3,5] [--frags] [--steps]
+```
+
+## bundle_deck.py
+
+```text
+usage: bundle_deck.py [-h] -o OUT [--font FONT] [--no-subset]
+                      [--katex-fonts {core,all}] [--max-mb MAX_MB]
+                      deck
+
+show-me 덱을 인터넷 없이 열리는 HTML 한 파일로 묶는다(CSS·JS·그림·영상·글꼴 포함, 본문 글꼴은 쓰는 글자만).
+
+positional arguments:
+  deck                  프로젝트, slides/ 폴더 또는 index.html
+
+options:
+  -h, --help            show this help message and exit
+  -o, --out OUT         만들 HTML 파일
+  --font FONT           덱에 Pretendard 파일이 없을 때 넣을 글꼴(woff2/ttf/otf). 없으면 로컬 글꼴
+                        폴더, 그다음 jsdelivr
+  --no-subset           본문 글꼴을 줄이지 않고 통째로 넣는다
+  --katex-fonts {core,all}
+                        KaTeX 글꼴: core(자주 쓰는 9개, 기본) 또는 all
+  --max-mb MAX_MB       이보다 크면 exit 1(기본 60)
 ```

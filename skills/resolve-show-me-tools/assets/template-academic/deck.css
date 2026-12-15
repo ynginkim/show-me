@@ -89,3 +89,25 @@ svg.diagram text.s { font: 400 21px var(--sans); fill: var(--ink2); }
 /* ── 발표자 노트: N으로 펼친다(scenes.js) ── */
 .show-notes .slide.active .notes { display: block; position: absolute; left: 96px; right: 96px; bottom: 20px; max-height: 42%; overflow: auto; z-index: 30;
   padding: 18px 24px; background: rgba(255,255,255,.97); border: 1px solid var(--rule); font: 400 25px/1.6 var(--sans); color: #222; }
+
+/* SVG의 stroke-width 속성은 위 도식 규칙(CSS)에 덮이므로, 자주 쓰는 굵기를 속성 선택자로 되살린다. */
+svg.diagram [stroke-width="1"] { stroke-width: 1; }
+svg.diagram [stroke-width="3"] { stroke-width: 3; }
+svg.diagram [stroke-width="4"] { stroke-width: 4; }
+svg.diagram [stroke-width="5"] { stroke-width: 5; }
+svg.diagram [stroke-width="6"] { stroke-width: 6; }
+svg.diagram [stroke-width="7"] { stroke-width: 7; }
+svg.diagram [stroke-width="8"] { stroke-width: 8; }
+svg.diagram [stroke-width="9"] { stroke-width: 9; }
+svg.diagram .faint { stroke-opacity: .45; }
+svg.diagram .fill { fill: var(--ink); stroke: none; }
+svg.diagram text.big { font: 700 54px var(--sans); }
+svg.diagram text.axis { font: 500 24px var(--sans); fill: var(--ink2); }
+/* KaTeX \text 안의 한글이 명조로 떨어지지 않게 */
+.katex .text { font-family: var(--sans); }
+
+/* ── 도식 배치: 넓은 옆 그림, 나란히 칸 안 도식, 아래 결론 한 줄 ── */
+figure.side.wide { width: 900px; }
+.split figure { margin: 18px 0 0; }
+.split svg.diagram { width: 100%; height: auto; max-height: 500px; }
+.verdict { position: absolute; left: 96px; right: 96px; bottom: 64px; margin: 0; text-align: center; font: 600 40px/1.4 var(--sans); }

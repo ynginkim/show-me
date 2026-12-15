@@ -12,6 +12,7 @@
 <script src="vendor/katex/auto-render.min.js"></script>
 <!-- katex:end -->
 <link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="builds.css">
 </head>
 <body>
 <!-- show-me 학술 모드 예시 덱. 계획은 ../talk.md(논증 흐름), 규칙은 build-deck의 references/academic.md. -->
@@ -33,47 +34,91 @@
   <aside class="notes">[2] 질문을 읽고 잠깐 멈춥니다. 비행기도 위성도 없던 시대에 무엇을 잴 수 있었을지 청중이 한 가지씩 떠올리게 합니다.</aside>
 </section>
 
-<!-- 3 직관 -->
+<!-- 3 직관: 세 단계로 쌓는다. 시에네의 햇빛 → 알렉산드리아의 그림자 → 중심의 같은 각 -->
 <section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="직관" data-title="같은 정오, 다른 그림자" data-plan="90">
   <h2 class="t">같은 정오, 다른 그림자</h2>
   <div class="prose narrow">
-    <p>하짓날 정오, 시에네(지금의 아스완)에서는 깊은 우물 바닥까지 햇빛이 닿았다. 해가 머리 바로 위에 있었다는 뜻이다.</p>
-    <p>같은 시각 북쪽 알렉산드리아에 세운 막대에는 짧은 그림자가 생겼다.</p>
+    <p data-step="1">하짓날 정오, 시에네(지금의 아스완)에서는 깊은 우물 바닥까지 <span class="f">햇빛이 곧게</span> 닿았다.</p>
+    <p data-step="2">같은 시각 북쪽 알렉산드리아의 막대에는 짧은 <span class="f">그림자</span>가 생겼다.</p>
+    <p data-step="3">햇빛이 나란하면, 그림자 각은 두 도시가 지구 중심에서 벌어진 <span class="f">각과 같다</span>.</p>
   </div>
   <figure class="side">
-    <svg class="diagram" viewBox="0 0 760 940" width="760" height="940" role="img" aria-label="둥근 땅 위 두 도시의 막대와 나란한 햇빛, 지구 중심에서 벌어진 같은 각">
+    <svg class="diagram" viewBox="0 0 760 960" width="760" height="960" role="img" aria-label="둥근 땅 위 두 도시의 막대와 나란한 햇빛, 지구 중심에서 벌어진 같은 각">
       <path d="M 45.8 501.7 A 520 520 0 0 1 714.2 501.7" class="ink"/>
-      <line x1="380" y1="30" x2="380" y2="290"/>
-      <line x1="588.7" y1="30" x2="588.7" y2="326.8"/>
-      <line x1="380" y1="380" x2="380" y2="290" class="ink"/>
-      <line x1="557.9" y1="411.4" x2="588.7" y2="326.8" class="ink"/>
-      <path d="M 557.9 411.4 A 520 520 0 0 1 588.7 423.7" class="ink" stroke-width="7"/>
-      <line x1="380" y1="900" x2="380" y2="380" stroke-dasharray="6 8"/>
-      <line x1="380" y1="900" x2="557.9" y2="411.4" stroke-dasharray="6 8"/>
-      <path d="M 380 820 A 80 80 0 0 1 407.4 824.8"/>
-      <circle cx="380" cy="900" r="5" class="dot"/>
-      <text x="300" y="350">시에네</text>
-      <text x="606" y="400">알렉산드리아</text>
-      <text x="418" y="800" class="s">같은 각 7.2° (과장해 그림)</text>
-      <text x="398" y="60" class="s">나란한 햇빛</text>
-      <text x="640" y="497" class="s mark">그림자</text>
-      <text x="398" y="930" class="s">지구 중심</text>
+      <g data-step="1">
+        <line x1="380" y1="380" x2="380" y2="290" class="ink" data-delay="0" data-dur="300"/>
+        <line x1="300" y1="30" x2="300" y2="386.2" class="faint" data-motion="fall" data-delay="380" data-dur="900"/>
+        <line x1="460" y1="30" x2="460" y2="386.2" class="faint" data-motion="fall" data-delay="480" data-dur="900"/>
+        <line x1="380" y1="30" x2="380" y2="290" class="f" data-motion="fall" data-delay="250" data-dur="900"/>
+        <text x="360" y="428" text-anchor="end" data-delay="1000">시에네</text>
+        <text x="398" y="60" class="s" data-delay="500">햇빛</text>
+      </g>
+      <g data-step="2">
+        <line x1="557.9" y1="411.4" x2="588.7" y2="326.8" class="ink" data-delay="0" data-dur="300"/>
+        <line x1="520" y1="30" x2="520" y2="399.2" class="faint" data-motion="fall" data-delay="100" data-dur="900"/>
+        <line x1="588.7" y1="30" x2="588.7" y2="326.8" data-motion="fall" data-delay="250" data-dur="900"/>
+        <path d="M 557.9 411.4 A 520 520 0 0 1 588.7 423.7" class="ink f" stroke-width="7" data-motion="sweep" data-delay="1050"/>
+        <text x="606" y="60" class="s" data-delay="500">나란한 햇빛</text>
+        <text x="606" y="400" data-delay="800">알렉산드리아</text>
+        <text x="640" y="497" class="s f" data-delay="1400">그림자</text>
+      </g>
+      <g data-step="3">
+        <circle cx="380" cy="900" r="5" class="dot" data-delay="0" data-dur="250"/>
+        <line x1="588.7" y1="326.8" x2="588.7" y2="392" stroke-dasharray="6 8" data-delay="100" data-dur="300"/>
+        <line x1="380" y1="900" x2="380" y2="380" stroke-dasharray="6 8" data-delay="150" data-dur="650"/>
+        <line x1="380" y1="900" x2="557.9" y2="411.4" stroke-dasharray="6 8" data-delay="150" data-dur="650"/>
+        <path d="M 588.7 371.8 A 45 45 0 0 1 573.3 369.1" class="f" stroke-width="3" data-delay="550" data-dur="400"/>
+        <path d="M 380 820 A 80 80 0 0 1 407.4 824.8" class="f" stroke-width="3" data-delay="750" data-dur="400"/>
+        <text x="440" y="800" class="f" data-delay="1050">같은 각 7.2°</text>
+        <text x="440" y="832" class="s" data-delay="1150">(과장해 그림)</text>
+        <text x="398" y="940" class="s" data-delay="900">지구 중심</text>
+      </g>
     </svg>
   </figure>
-  <aside class="notes">[3] 두 사실만 놓습니다. 한 곳에는 그림자가 없고, 북쪽 다른 곳에는 그림자가 있다. 햇빛이 나란히 온다고 보면, 그림자 각은 두 도시가 지구 중심에서 벌어진 각과 같아집니다. 그림의 점선이 그 각입니다.</aside>
+  <aside class="notes">[3] <span data-note="1">한 곳에는 그림자가 없습니다. 해가 머리 바로 위에 있었습니다.</span> <span data-note="2">북쪽 다른 곳에는 그림자가 있습니다.</span> <span data-note="3">햇빛이 나란히 온다고 보면, 그림자 각은 두 도시가 지구 중심에서 벌어진 각과 같아집니다. 점선이 그 각입니다.</span></aside>
 </section>
 
-<!-- 4 예시: 계산 -->
+<!-- 4 예시: 각 → 거리 → 둘레. 빨강은 각, 호, 원 둘레 순서로 옮겨 간다 -->
 <section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="예시" data-title="1/50 바퀴" data-plan="120">
   <h2 class="t">1/50 바퀴</h2>
-  <div class="prose">
-    <p>알렉산드리아의 그림자 각은 원 한 바퀴의 50분의 1이었다.</p>
-    <div class="math">$$ \frac{7.2^\circ}{360^\circ} = \frac{1}{50} $$</div>
-    <p>두 도시 사이는 약 5,000스타디아. 그러면 둘레는</p>
-    <div class="math">$$ C = 50 \times 5000 = 250{,}000\ \text{스타디아} $$</div>
+  <div class="prose narrow">
+    <div data-step="1" data-past="dim">
+      <p>알렉산드리아의 그림자 각은 원 한 바퀴의 <span class="f">50분의 1</span>이었다.</p>
+      <div class="math">$$ \frac{7.2^\circ}{360^\circ} = \frac{1}{50} $$</div>
+    </div>
+    <p data-step="2" data-past="dim">두 도시 사이는 약 <span class="f">5,000스타디아</span>.</p>
+    <div data-step="3">
+      <p>각이 한 바퀴의 1/50이면 거리도 둘레의 1/50이다.</p>
+      <div class="math">$$ C = 50 \times 5000 = 250{,}000\ \text{스타디아} $$</div>
+    </div>
   </div>
+  <figure class="side">
+    <svg class="diagram" viewBox="0 0 760 760" width="760" height="760" role="img" aria-label="지구 단면 원, 중심에서 7.2도 벌어진 두 반지름, 그 사이 호 5000스타디아, 원 둘레의 50등분 눈금">
+      <g data-step="1">
+        <path d="M 380 110 A 290 290 0 1 1 380 690 A 290 290 0 1 1 380 110" class="ink" data-delay="0" data-dur="800"/>
+        <circle cx="380" cy="400" r="5" class="dot" data-delay="300" data-dur="250"/>
+        <line x1="380" y1="400" x2="380" y2="110" data-delay="450" data-dur="450"/>
+        <line x1="380" y1="400" x2="416.3" y2="112.3" data-delay="500" data-dur="450"/>
+        <path d="M 380 310 A 90 90 0 0 1 391.3 310.7" class="f" stroke-width="4" data-delay="850" data-dur="400"/>
+        <text x="410" y="290" class="f" data-delay="1150">7.2°</text>
+      </g>
+      <g data-step="2">
+        <path d="M 380 110 A 290 290 0 0 1 416.3 112.3" class="ink f" stroke-width="9" data-motion="sweep" data-dur="600"/>
+        <text x="366" y="92" text-anchor="end" class="s" data-delay="450">시에네</text>
+        <text x="430.3" y="94.3" class="s" data-delay="450">알렉산드리아</text>
+        <text x="440" y="178" data-delay="650">5,000</text>
+      </g>
+      <g data-step="3">
+        <g data-motion="ticks" data-n="50" data-cx="380" data-cy="400" data-r="296" data-len="20" data-turn="352.8" data-delay="250" data-dur="1000"></g>
+        <path d="M 380 110 A 290 290 0 1 1 380 690 A 290 290 0 1 1 380 110" class="f" stroke-width="4" data-ease="lin" data-delay="250" data-dur="1000"/>
+        <path d="M 380 110 A 290 290 0 0 1 416.3 112.3" class="f" stroke-width="9" data-motion="orbit" data-cx="380" data-cy="400" data-turn="352.8" data-delay="250" data-dur="1000"/>
+        <text x="380" y="470" text-anchor="middle" class="big" data-delay="1350">× 50</text>
+        <text x="380" y="512" text-anchor="middle" class="s" data-delay="1500">둘레 = 그 호 50개</text>
+      </g>
+    </svg>
+  </figure>
   <p class="source">출처: 클레오메데스, 『천체의 원운동』 1권 7장. 숫자는 그가 전한 값이다. 1스타디아의 길이는 학자마다 다르게 본다.</p>
-  <aside class="notes">[4] 계산은 비례식 하나입니다. 각이 한 바퀴의 1/50이면 거리도 둘레의 1/50입니다. 스타디아를 미터로 바꾸는 값은 논쟁이 있으니 정확도 자랑은 하지 않습니다. 중요한 것은 방법입니다.</aside>
+  <aside class="notes">[4] <span data-note="1">각이 한 바퀴의 1/50입니다.</span> <span data-note="2">두 도시 사이 거리는 약 5,000스타디아입니다.</span> <span data-note="3">각이 1/50이면 거리도 둘레의 1/50입니다. 스타디아를 미터로 바꾸는 값은 논쟁이 있으니 정확도 자랑은 하지 않습니다. 중요한 것은 방법입니다.</span></aside>
 </section>
 
 <!-- 5 근거 -->
@@ -83,21 +128,67 @@
     <figure><img src="media/eratosthenes_map.jpg" alt="에라토스테네스 세계 지도를 1883년에 복원한 그림" data-zoom="media/eratosthenes_map.jpg"></figure>
     <div class="evidence-copy">
       <p class="claim">그는 이 둘레를 바탕으로 알려진 세계에 선을 그었다.</p>
-      <p class="muted">남북과 동서로 그은 선은 지금의 위선·경선과 닮았다. 그림은 후대의 복원이며 원본 지도는 남아 있지 않다.</p>
+      <p class="muted" data-step="1">남북과 동서로 그은 선은 지금의 위선·경선과 닮았다. 그림은 후대의 복원이며 원본 지도는 남아 있지 않다.</p>
     </div>
   </div>
   <p class="source">그림: E. H. Bunbury, A History of Ancient Geography (1883)의 에라토스테네스 세계 지도 복원. 퍼블릭 도메인, Wikimedia Commons “Mappa di Eratostene.jpg”.</p>
   <aside class="notes">[5] 측정은 숫자 하나로 끝나지 않았습니다. 지도에 눈금을 주는 데 쓰였습니다. 다만 이 그림은 19세기 복원이라는 점을 꼭 말합니다.</aside>
 </section>
 
-<!-- 6 반례 -->
+<!-- 6 반례: 둥근 땅(1·2단계) → 평평한 땅(3·4단계) → 판정(5단계). 빨강은 지금 보는 그림자 각을 따라간다 -->
 <section class="slide" data-sky="#ffffff" data-tone="light" data-sec="b" data-role="반례" data-title="같은 그림자, 다른 세계" data-plan="120">
   <h2 class="t">같은 그림자, 다른 세계</h2>
   <div class="split">
-    <div><h3>둥근 땅, 먼 해</h3><p>햇빛은 나란하고 땅이 휘었다.</p><p class="muted">그림자 각 7.2°</p></div>
-    <div><h3>평평한 땅, 가까운 해</h3><p>땅은 평평하고 해가 약 4만 스타디아 위에 있다.</p><p class="muted">그림자 각 7.2°</p></div>
+    <div>
+      <div data-step="1"><h3>둥근 땅, 먼 해</h3><p>햇빛은 나란하고 땅이 휘었다.</p></div>
+      <figure>
+        <svg class="diagram" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="둥근 땅 위 두 막대에 나란한 햇빛이 비치고 북쪽 막대에 7.2도 그림자 각이 생긴다">
+          <g data-step="1">
+            <path d="M 2 391.2 A 600 600 0 0 1 638 391.2" class="ink" data-delay="0" data-dur="600"/>
+            <line x1="320" y1="300" x2="320" y2="240" class="ink" data-delay="300" data-dur="250"/>
+            <line x1="525.2" y1="336.2" x2="545.7" y2="279.8" class="ink" data-delay="350" data-dur="250"/>
+            <line x1="320" y1="20" x2="320" y2="240" data-motion="fall" data-delay="550" data-dur="800"/>
+            <line x1="545.7" y1="20" x2="545.7" y2="279.8" data-motion="fall" data-delay="650" data-dur="800"/>
+          </g>
+          <g data-step="2">
+            <line x1="545.7" y1="279.8" x2="545.7" y2="341.8" stroke-dasharray="6 8" data-delay="0" data-dur="300"/>
+            <path d="M 545.7 317.8 A 38 38 0 0 1 532.7 315.5" class="f" stroke-width="4" data-delay="250" data-dur="450"/>
+            <text x="567.7" y="323.8" class="f" data-delay="600">7.2°</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+    <div>
+      <div data-step="3"><h3>평평한 땅, 가까운 해</h3><p>해가 약 4만 스타디아 위에 있다.</p></div>
+      <figure>
+        <svg class="diagram" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="평평한 땅 위 두 막대에 가까운 해의 빛이 퍼져 비치고 북쪽 막대에 같은 7.2도 그림자 각이 생긴다">
+          <g data-step="3">
+            <line x1="40" y1="320" x2="600" y2="320" class="ink" data-delay="0" data-dur="450"/>
+            <line x1="260" y1="320" x2="260" y2="260" class="ink" data-delay="200" data-dur="250"/>
+            <line x1="380" y1="320" x2="380" y2="260" class="ink" data-delay="250" data-dur="250"/>
+            <circle cx="260" cy="46" r="18" class="ink" data-motion="pop" data-delay="350" data-dur="350"/>
+            <g data-motion="radiate" data-delay="620">
+              <line x1="250.9" y1="61.5" x2="100" y2="320" class="faint"/>
+              <line x1="254.4" y1="63.1" x2="170" y2="320" class="faint"/>
+              <line x1="263.9" y1="63.6" x2="320" y2="320" class="faint"/>
+              <line x1="270.9" y1="60.3" x2="470" y2="320" class="faint"/>
+              <line x1="272.9" y1="58.6" x2="540" y2="320" class="faint"/>
+            </g>
+            <line x1="260" y1="64" x2="260" y2="260" data-delay="700" data-dur="600"/>
+            <line x1="268.8" y1="61.7" x2="380" y2="260" data-delay="750" data-dur="600"/>
+          </g>
+          <g data-step="4">
+            <line x1="380" y1="260" x2="407.4" y2="308.8" stroke-dasharray="6 8" data-delay="0" data-dur="300"/>
+            <path d="M 380 298 A 38 38 0 0 0 398.6 293.1" class="f" stroke-width="4" data-delay="250" data-dur="450"/>
+            <text x="424.6" y="313.1" class="f" data-delay="600">7.2°</text>
+            <text x="610" y="400" text-anchor="end" class="s" data-delay="800">각은 과장해 그림</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
   </div>
-  <aside class="notes">[6] 여기서 뒤집습니다. 땅이 평평하고 해가 가까이 있다고 해도, 해의 높이만 맞추면 두 도시의 그림자 각은 똑같이 나옵니다. 관측 두 개로는 두 세계를 구별할 수 없습니다.</aside>
+  <p class="verdict" data-step="5">그림자 각이 같다. 관측 두 개로는 <span class="f">두 세계를 가를 수 없다</span>.</p>
+  <aside class="notes">[6] <span data-note="1">먼저 우리가 믿는 그림입니다. 둥근 땅에 햇빛이 나란히 옵니다.</span> <span data-note="2">그러면 북쪽 막대의 그림자 각은 7.2°입니다.</span> <span data-note="3">이번에는 땅이 평평하고 해가 약 4만 스타디아 위에 있다고 해 봅니다.</span> <span data-note="4">해의 높이만 맞추면 그림자 각은 똑같이 7.2°가 나옵니다.</span> <span data-note="5">관측 두 개로는 두 세계를 구별할 수 없습니다.</span></aside>
 </section>
 
 <!-- 7 새 질문 -->
@@ -106,15 +197,46 @@
   <aside class="notes">[7] 답을 바로 주지 않습니다. 도시를 하나 더 고른다면 어디가 좋을지 물어봅니다.</aside>
 </section>
 
-<!-- 8 해석 -->
+<!-- 8 해석: 두 점 → 직선 → 눕는 곡선 → 세 번째 도시에서 갈림. 빨강은 지금 그린 선, 마지막엔 둘 사이 차이 -->
 <section class="slide" data-sky="#ffffff" data-tone="light" data-sec="b" data-role="해석" data-title="세 번째 도시" data-plan="120">
   <h2 class="t">세 번째 도시</h2>
-  <div class="prose wide">
-    <p>시에네에서 거리 \(d\)만큼 떨어진 곳의 그림자 각 \(\theta\)는 두 세계에서 다르게 자란다.</p>
-    <div class="math">$$ \text{둥근 땅: } \theta = \frac{d}{R} \qquad\qquad \text{평평한 땅: } \theta = \arctan\frac{d}{h} $$</div>
-    <p>둥근 땅에서는 거리에 비례해 곧게 늘고, 평평한 땅에서는 멀어질수록 덜 는다. 세 곳 이상에서 재면 둘이 갈린다.</p>
+  <div class="prose narrow">
+    <p data-step="1">시에네에서 거리 \(d\)만큼 떨어진 곳의 그림자 각 \(\theta\). 지금 아는 점은 두 개다.</p>
+    <div class="math" data-step="2" data-past="dim">$$ \text{둥근 땅: } \theta = \frac{d}{R} $$</div>
+    <div class="math" data-step="3" data-past="dim">$$ \text{평평한 땅: } \theta = \arctan\frac{d}{h} $$</div>
+    <p data-step="4">두 점은 두 선 모두 지난다. 세 번째 도시에서 재면 <span class="f">둘이 갈린다</span>.</p>
   </div>
-  <aside class="notes">[8] 수식은 모양만 봅니다. 왼쪽은 직선, 오른쪽은 점점 눕는 곡선입니다. 두 점은 어떤 선으로도 이을 수 있지만, 세 점은 그렇지 않습니다.</aside>
+  <figure class="side wide">
+    <svg class="diagram" viewBox="0 0 800 760" width="800" height="760" role="img" aria-label="거리에 따른 그림자 각 그래프. 둥근 땅은 직선, 평평한 땅은 점점 눕는 곡선이고 두 관측점에서는 겹치지만 먼 세 번째 도시에서 갈린다">
+      <g data-step="1">
+        <line x1="90" y1="680" x2="770" y2="680" class="ink" data-delay="0" data-dur="550"/>
+        <line x1="90" y1="680" x2="90" y2="60" class="ink" data-delay="100" data-dur="550"/>
+        <circle cx="90" cy="680" r="9" class="dot" data-delay="450"/>
+        <circle cx="170" cy="608" r="9" class="dot" data-delay="650"/>
+        <text x="770" y="724" text-anchor="end" class="axis" data-delay="500">거리 d</text>
+        <text x="104" y="72" class="axis" data-delay="550">그림자 각 θ</text>
+        <text x="90" y="724" text-anchor="middle" class="s" data-delay="600">시에네</text>
+        <text x="184" y="648" class="s" data-delay="800">알렉산드리아</text>
+      </g>
+      <g data-step="2">
+        <path d="M 90 680 L 730 104" class="ink f" stroke-width="3" data-motion="extend"/>
+        <text x="718" y="88" text-anchor="end" data-delay="850">둥근 땅</text>
+      </g>
+      <g data-step="3">
+        <path d="M 90 680 L 106 665.5 L 122 651.1 L 138 636.7 L 154 622.3 L 170 608 L 186 593.8 L 202 579.8 L 218 565.8 L 234 552 L 250 538.3 L 266 524.8 L 282 511.4 L 298 498.3 L 314 485.3 L 330 472.5 L 346 460 L 362 447.7 L 378 435.6 L 394 423.7 L 410 412 L 426 400.6 L 442 389.5 L 458 378.5 L 474 367.8 L 490 357.4 L 506 347.1 L 522 337.1 L 538 327.4 L 554 317.8 L 570 308.5 L 586 299.5 L 602 290.6 L 618 281.9 L 634 273.5 L 650 265.3 L 666 257.3 L 682 249.4 L 698 241.8 L 714 234.4 L 730 227.1" class="ink f" stroke-width="3" data-motion="extend"/>
+        <text x="730" y="269.1" text-anchor="end" data-delay="850">평평한 땅</text>
+      </g>
+      <g data-step="4">
+        <line x1="602" y1="680" x2="602" y2="179.2" stroke-dasharray="6 8" data-delay="0" data-dur="500"/>
+        <circle cx="602" cy="219.2" r="8" class="dot" data-delay="400"/>
+        <circle cx="602" cy="290.6" r="8" class="dot" data-delay="480"/>
+        <path d="M 568 219.2 L 556 219.2 L 556 290.6 L 568 290.6" class="f" stroke-width="4" data-delay="700" data-dur="400"/>
+        <text x="544" y="263.9" text-anchor="end" class="f" data-delay="1000">차이</text>
+        <text x="602" y="724" text-anchor="middle" class="s" data-delay="300">세 번째 도시</text>
+      </g>
+    </svg>
+  </figure>
+  <aside class="notes">[8] <span data-note="1">가로는 시에네에서의 거리, 세로는 그림자 각입니다. 지금 가진 점은 두 개입니다.</span> <span data-note="2">둥근 땅이면 거리에 비례해 곧게 늘어납니다.</span> <span data-note="3">평평한 땅이면 멀어질수록 덜 늘어나는 곡선입니다. 두 점에서는 둘이 겹칩니다.</span> <span data-note="4">두 점은 어떤 선으로도 이을 수 있지만, 세 번째 점은 그렇지 않습니다. 멀리 하나를 더 재면 갈립니다.</span></aside>
 </section>
 
 <!-- 9 맥락 -->
@@ -122,20 +244,21 @@
   <h2 class="t">방법이 이어진 길</h2>
   <ol class="timeline">
     <li><span class="y">기원전 240년경</span><p>에라토스테네스의 측정</p></li>
-    <li><span class="y">연대 불확실</span><p>클레오메데스가 방법을 전함</p></li>
-    <li><span class="y">1669~1670년</span><p>피카르가 파리 북쪽의 자오선 호를 삼각측량</p></li>
+    <li data-step="1"><span class="y">연대 불확실</span><p>클레오메데스가 방법을 전함</p></li>
+    <li data-step="2"><span class="y">1669~1670년</span><p>피카르가 파리 북쪽의 자오선 호를 삼각측량</p></li>
   </ol>
   <aside class="notes">[9] 같은 생각, 곧 각과 거리의 비례가 이후 측량으로 이어졌다는 것만 짚고 넘어갑니다.</aside>
 </section>
 
 <!-- 10 회수 -->
 <section class="slide" data-sky="#ffffff" data-tone="light" data-sec="c" data-role="회수" data-title="회수" data-plan="60">
-  <div class="center"><p class="statement">관측 하나는 세계를 고르지 못한다.</p><p class="muted">에라토스테네스의 답은 “땅은 둥글고 해는 멀다”는 가정 위에 서 있다.</p></div>
+  <div class="center"><p class="statement">관측 하나는 세계를 고르지 못한다.</p><p class="muted" data-step="1">에라토스테네스의 답은 “땅은 둥글고 해는 멀다”는 가정 위에 서 있다.</p></div>
   <aside class="notes">[10] 처음 질문으로 돌아갑니다. 막대 두 개로 지구 크기를 알 수 있었나? 가정 하나를 함께 믿는다면 그렇습니다. 측정을 볼 때 그 가정을 먼저 찾자는 말로 마칩니다.</aside>
 </section>
 
 <script type="application/json" id="showme-config">{"title": "그림자 두 개로 지구 둘레를 재다", "length": 900, "clock": false, "sections": {"a": {"name": "01 관측", "short": "관측", "color": "var(--ink)", "budget": 360}, "b": {"name": "02 반례", "short": "반례", "color": "var(--ink)", "budget": 300}, "c": {"name": "03 정리", "short": "정리", "color": "var(--ink)", "budget": 150}}}</script>
 <script src="engine/show-me.js"></script>
+<script src="builds.js"></script>
 <script src="scenes.js"></script>
 </body>
 </html>

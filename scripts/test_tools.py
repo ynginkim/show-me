@@ -13,9 +13,13 @@ Works on copies in a temporary folder; the repository and any Lightplay project 
 5. academic style: new_deck --style academic (offline: --no-fonts --no-math) gives the academic starter without the
    KaTeX block; the starter and examples/academic-deck pass with no taste warnings; injected product-UI class, a
    missing source line, missing speaker notes and a monotone run of sparse slides are warned (exit stays 0).
+7. academic builds: new_deck copies builds.js/builds.css; builds.js and check_deck agree on the data-motion
+   vocabulary; check_deck warns on a diagram without steps, step gaps, an inner step not after its outer one and an
+   unknown data-motion (a name defined in scenes.js is known); bundle_deck inlines everything into one file and
+   exits 1 on a missing file; scripts/test_builds.mjs drives the step system in Chrome (browser only).
 4. import_lightplay: a fake Lightplay project is imported (share copy, chapters from timeline.json, provenance
    in media.json) and stays byte-identical; a folder without the contract exits 2."""
-import hashlib, json, os, shutil, subprocess, sys, tempfile
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,6 +146,102 @@ def main():
         rep = json.loads((tmp / 'ac_nested' / 'qa/deck/report.json').read_text())
         check('a nested <section> inside a slide does not close the slide early',
               rep['academic'][1]['chars'] == nested[1]['chars'] and rep['academic'][1]['notes'], (nested, rep['academic']))
+
+        # 7. academic builds
+        sl_ac, tpl = tmp / 'deck_ac' / 'slides', D.parent / 'assets/template-academic'
+        check('new_deck --style academic copies builds.js and builds.css',
+              all((sl_ac / n).read_bytes() == (tpl / n).read_bytes() for n in ('builds.js', 'builds.css'))
+              and '<script src="builds.js"></script>' in (sl_ac / 'index.html').read_text())
+        js_motions = re.search(r"const MOTIONS = \[([^\]]*)\]", (tpl / 'builds.js').read_text()).group(1)
+        py_motions = re.search(r"^MOTIONS = \(([^)]*)\)", (D / 'check_deck.py').read_text(), re.M).group(1)
+        check('builds.js and check_deck.py share the data-motion vocabulary',
+              re.findall(r"'([a-z]+)'", js_motions) == re.findall(r"'([a-z]+)'", py_motions), (js_motions, py_motions))
+        st = tmp / 'ac_steps' / 'slides'
+        st.mkdir(parents=True)
+        dia = lambda inner: f'<svg class="diagram" viewBox="0 0 100 100">{inner}</svg>'
+        sl = [dia('<line x1="0" y1="0" x2="9" y2="9"/><circle cx="5" cy="5" r="2"/><text x="1" y="1">a</text>'),
+              '<p data-step="1">a</p><p data-step="3">b</p>',
+              dia('<g data-step="2"><line data-step="1" x1="0" y1="0" x2="9" y2="9"/></g>'),
+              dia('<line data-step="1" data-motion="wobble" x1="0" y1="0" x2="9" y2="9"/><g data-step="2" data-motion="ticks"></g>'),
+              dia('<line data-step="1" data-motion="fall" x1="0" y1="0" x2="9" y2="9"/><circle data-step="2" data-motion="move" data-to="#b" data-at="3" cx="1" cy="1" r="1"/><rect id="b" x="5" y="5" width="2" height="2"/>')
+              + '<aside class="notes"><span data-note="1">a</span><span data-note="7">b</span></aside>']
+        (st / 'index.html').write_text('<html data-style="academic"><body>' + ''.join(
+            f'<section class="slide" data-role="직관"><h2 class="t">t</h2>{x}<aside class="notes">[{i}] n</aside></section>' for i, x in enumerate(sl, 1))
+            + '<script type="application/json" id="showme-config">{"length": 600}</script></body></html>')
+        (st / 'scenes.js').write_text("ShowMeBuilds.define('ticks', { play() {} });\n")
+        run(PY, D / 'check_deck.py', st.parent, '--no-shoot')
+        rep = json.loads((st.parent / 'qa/deck/report.json').read_text())
+        iss = [' '.join(r['issues']) for r in rep['academic']]
+        check('step warnings: diagram without steps, gap, inner step not after outer, unknown motion (defined one is known)',
+              '단계 없음' in iss[0] and '빈틈' in iss[1] and '안쪽 단계 2>1' in iss[2] and 'wobble' in iss[3] and 'ticks' not in iss[3]
+              and not any(k in iss[4] for k in ('단계', 'data-motion')) and rep['academic'][4]['steps'] == 3, iss)
+        bd = tmp / 'ac_bundle'
+        run(PY, D / 'new_deck.py', bd, '--style', 'academic', '--title', '묶기', '--no-fonts', '--no-math')
+        shutil.copy2(SAMPLE / 'slides/media/document.jpg', bd / 'slides/media/doc.jpg')
+        (bd / 'slides/fonts/fake.woff2').write_bytes(b'wOF2' + bytes(3000))
+        (bd / 'slides/fonts/fonts.css').write_text('@font-face { font-family: "Pretendard"; src: url("fake.woff2") format("woff2"); }\n')
+        f = bd / 'slides/index.html'
+        (bd / 'slides/katex.js').write_text('')
+        page = f.read_text().replace('</head>', '<script src="katex.js"></script></head>')
+        f.write_text(page.replace('</h1>', '</h1><img id="doc" width="40" src="media/doc.jpg" data-zoom="media/doc.jpg" alt="">', 1))
+        r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'one.html', '--no-subset')
+        one = (tmp / 'one.html').read_text() if (tmp / 'one.html').exists() else ''
+        check('bundle_deck inlines css, js, images and fonts into one file',
+              r.returncode == 0 and 'rel="stylesheet"' not in one and '<script src=' not in one and 'src="media/' not in one
+              and 'data-zoom="#self"' in one and 'data:font/woff2;base64' in one and 'ShowMeBuilds' in one and 'data:image/jpeg;base64' in one,
+              r.stdout + r.stderr)
+        f.write_text(f.read_text().replace('</h1>', '</h1><img src="media/missing.png" alt="">', 1))
+        r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'two.html', '--no-subset')
+        check('bundle_deck exits 1 when a local file is missing', r.returncode == 1 and 'media/missing.png' in r.stdout, r.stdout)
+        payload = """const example = '<img src="media/doc.jpg">'; const css = 'url(ignored.png)';"""
+        (bd / 'slides/demo.js').write_text(payload)
+        (bd / 'slides/media/icon (1).svg').write_text('<svg/>')
+        (bd / 'slides/fonts/demo.css').write_text("""
+            @font-face { font-family: Test; src: url(fake.woff2), url(unused.ttf); }
+            figure { background: url( '../media/doc.jpg' ); }
+            /* url(ignored.png) */
+            figure::after { content: "url(example.png)"; filter: url('../media/icon (1).svg#blur'); }
+        """)
+        f.write_text(f"""<link href='fonts/demo.css' rel='stylesheet'><script src='demo.js'></script>
+            <style>main {{ background: url(media/doc.jpg); filter: url(#blur) }}</style>
+            <img src='media/doc.jpg'><p style='background:url("media/doc.jpg")'></p>
+            <a href='https://example.com'>link</a><img src="//example.com/img" data-zoom="//example.com/img"><img src='data:image/gif;base64,AA=='>
+            <script>{payload}</script>""")
+        r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'assets.html', '--no-subset')
+        assets = (tmp / 'assets.html').read_text()
+        check('bundle_deck inlines single-quoted assets, CSS files, style blocks and attributes',
+              r.returncode == 0 and assets.count('data:image/jpeg;base64,') == 4 and 'data:font/woff2;base64,' in assets
+              and re.search(r'data:image/svg\+xml;base64,[\w+/=]+#blur', assets),
+              r.stdout + r.stderr)
+        check('bundle_deck preserves scripts, external links, data URLs and fragments',
+              assets.count(payload) == 2 and all(x in assets for x in ('https://example.com', 'data-zoom="//example.com/img"', 'data:image/gif;base64,AA==', 'url(#blur)')))
+        (bd / 'slides/bad.css').write_text("p { background:url(missing.png) } @font-face { font-family: Test; src: url('bad.woff2') }")
+        f.write_text("""<link rel="stylesheet" href="bad.css"><img src='gone.jpg'>
+            <style>p { background:url("missing.svg") }</style><p style="background:url(bad.jpg)"></p>""")
+        r = run(PY, D / 'bundle_deck.py', bd, '-o', tmp / 'broken.html', '--no-subset')
+        check('bundle_deck fails and names every missing local image and font',
+              r.returncode == 1 and all(x in r.stdout for x in ('gone.jpg', 'missing.png', 'bad.woff2', 'missing.svg', 'bad.jpg')),
+              r.stdout + r.stderr)
+        if browser:
+            r = run('node', '-e', """
+                const {chromium} = require(process.argv[1]);
+                (async () => {
+                  const browser = await chromium.launch({channel: 'chrome', headless: true});
+                  try {
+                    const page = await browser.newPage({offline: true});
+                    await page.goto(process.argv[2]);
+                    await page.locator('#doc').click({timeout: 3000});
+                    const zoom = page.locator('#lb.on img');
+                    await zoom.evaluate(img => img.decode(), null, {timeout: 3000});
+                    if (await zoom.getAttribute('src') !== await page.locator('#doc').getAttribute('src'))
+                      throw Error('zoomed image differs from the embedded image');
+                  } finally { await browser.close(); }
+                })();
+            """, pf['caps']['playwright_core'], (tmp / 'one.html').as_uri())
+            check('bundle_deck zoom opens offline with scripts in the head', r.returncode == 0, r.stderr[-500:])
+            r = run('node', ROOT / 'scripts/test_builds.mjs')
+            check('builds.js in Chrome: steps forward/back, re-entry, revealAll, move, custom motion, reduced motion',
+                  r.returncode == 0 and 'all passed' in r.stdout, r.stdout[-1500:] + r.stderr[-500:])
 
         # 2. static faults
         clean = copy_sample(tmp, 'clean')
