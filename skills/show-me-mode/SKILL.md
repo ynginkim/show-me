@@ -49,6 +49,7 @@ disable-model-invocation: false
 
 - 요청에 신호가 없으면 `show-me`다. 실물 시연과 논증이 섞이면 청중이 강의 뒤에 기억할 것이 "보여 준 화면"인지 "따라온 논증"인지로 정하고, 정한 이유를 `talk.md`에 한 줄 남긴다. 묻지 않는다.
 - 이미 만든 덱은 `<html data-style="academic">`이 있으면 `academic`이다. 고칠 때 스타일을 바꾸지 않는다. 바꾸라는 요청은 새 덱으로 만든다.
+- 학술 덱의 도식은 `data-step`으로 한 걸음씩 쌓고 흐름은 `data-motion`으로 보인다(build-deck의 `academic.md` "단계 쌓기와 움직임"). 파일 하나로 보내야 하면 `bundle_deck.py`로 묶는다.
 - 학술 덱에서도 녹화·캡처·LIVE 링크 부품은 쓸 수 있다. 다만 카드·알약 라벨 같은 시작 테마 부품은 쓰지 않는다.
 
 ## 진행 방식 선택

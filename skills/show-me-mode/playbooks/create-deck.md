@@ -15,7 +15,7 @@
 
 **3.** Read `../prepare-media/SKILL.md`. `talk.md`의 실물 목록대로 원자료를 `slides/media/`로 바꾼다. Lightplay 영상은 `link-lightplay`의 가져오기로 받는다. 공개 범위가 걸린 자료는 `--onsite`로 기록한다. 긴 영상 변환은 백그라운드로 돌리고 4단계를 시작한다.
 
-**4.** Read `../build-deck/SKILL.md`. `talk.md`의 장 목록과 구간 예산을 index.html의 슬라이드와 설정 JSON으로 옮기고, 장면 애니메이션은 scenes.js에 쓴다. 학술 덱은 `../build-deck/references/academic.md` 레이아웃만 쓰고 장마다 `data-role`과 `aside.notes`를 넣는다. 엔진에 없는 동작은 **principle-content-before-engine**에 따라 scenes.js에 쓰고 제작노트의 "엔진 후보"에 한 줄 남긴다.
+**4.** Read `../build-deck/SKILL.md`. `talk.md`의 장 목록과 구간 예산을 index.html의 슬라이드와 설정 JSON으로 옮기고, 장면 애니메이션은 scenes.js에 쓴다. 학술 덱은 `../build-deck/references/academic.md` 레이아웃만 쓰고 장마다 `data-role`과 `aside.notes`를 넣는다. 도식은 `talk.md`의 "단계와 움직임" 표대로 `data-step`·`data-motion`으로 한 걸음씩 쌓는다. 낱말에 없는 움직임은 `scenes.js`의 `ShowMeBuilds.define`으로 쓴다. 엔진에 없는 동작은 **principle-content-before-engine**에 따라 scenes.js에 쓰고 제작노트의 "엔진 후보"에 한 줄 남긴다.
 
 **5.** Read `../check-deck/SKILL.md`. `check_deck.py`를 돌리고 실패를 고친 뒤 다시 돌린다. 실패 0이 되면 **principle-judge-from-shots**에 따라 `sheet.png`·`sheet_interactions.png`와 글이 많은 장을 원본 크기로 열어 본다. 화면 밖 요소, 잘린 글자, 한 장에 메시지 둘 이상, 맨 뒷줄에서 못 읽을 글자 크기를 고친다. 학술 덱은 보고서의 "학술 덱 검사" 경고를 처리하거나 이유를 제작노트에 남기고, 시트에서 제품 화면 같은 장과 표지 밖의 색을 찾는다. 같은 문제가 두 번 고쳐도 남으면 원인을 내용·엔진·미디어 중 어디에 둘지부터 다시 정한다. 실패 0, 경고 처리, 시트 열람이 끝나면 멈춘다.
 

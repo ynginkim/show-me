@@ -193,6 +193,10 @@ leaf skill과 principle의 자동 호출은 `false`다.
 | 수식 | KaTeX를 덱의 `slides/vendor/`로 받는다. 저장소에는 예시 덱의 사본만 | 발표 컴퓨터에서 `file://`로 오프라인 동작. 글꼴과 같은 방식(새 덱 때 받기) |
 | 노트 | `aside.notes` + 덱 scenes.js의 N 토글. 엔진은 0.2.0 그대로 | **principle-content-before-engine**. 발표자 화면(두 창)은 두 번째 학술 덱이 필요로 할 때 엔진 후보 |
 | 검사 | 학술 덱 취향은 경고만. 실패는 기존 기계 검사 그대로 | 취향은 규칙이 아니다. 판정은 촬영본(**principle-judge-from-shots**) |
+| 단계·움직임 | 2026-12-15 추가. 템플릿의 `builds.js`·`builds.css`(덱에 복사, 덱이 소유). 핵심은 단계 기계(앞뒤 이동, 장 들어오기, revealAll, 단계 촬영, 동작 줄이기)이고 그 위에 기하 원형 낱말 9개만. 내용에 묶인 움직임은 덱 `scenes.js`의 `ShowMeBuilds.define` | 사용자가 학술 모드에서 가장 원한 것이 "애니메이션으로 흐름을 읽기 쉽게"였다. 원칙만 문서로 두면 덱마다 같은 단계 기계(엔진 `data-frag` 대리 요소, 앞으로만 재생, 뒤로·촬영·동작 줄이기에서 최종 상태)를 다시 짜야 하고 거기서 틀리기 쉽다. 반대로 프리셋을 늘리면 코드가 덱 내용을 따라 자란다. 그래서 기계와 원형은 코드로, 안무·시간·빨강의 규칙은 `academic.md` 원칙으로, 나머지는 덱의 정의로 나눴다. 엔진은 0.2.0 그대로(**principle-content-before-engine**) |
+| 내보내기 | `bundle_deck.py`: CSS·JS·그림·영상·글꼴을 data URL로 넣은 HTML 한 파일. 본문 글꼴은 쓰는 글자만(fontTools) | 사용자가 데모를 "영상 말고 html로" 보길 원했다. 메일·메신저로 보내면 폴더 구조가 깨진다 |
+
+단계·움직임 검증(2026-12-15, Linux, Node 24, Chrome): `scripts/test_builds.mjs`(픽스처 덱에서 앞뒤 이동, 다시 들어오기, revealAll, move, 덱 정의 움직임, 동작 줄이기), `test_tools.py` 29/29(단계·묶기 6건 포함), 예시 덱 `check_deck.py` 실패 0·경고 0과 단계 시트를 열어 본 기록, 묶은 한 파일을 네트워크를 막은 Chrome에서 넘겨 본 기록(요청은 파일 자신 하나).
 
 기각: 별도 playbook `create-lecture`(단계가 같아 사본이 어긋난다), 새 principle(논증 순서는 plan-talk의 절차로 충분, 두 번째 사례에서 결정을 바꾸면 다시 검토), 기본 템플릿에 학술 class 섞기(제품 UI 부품과 함께 쓰이게 된다).
 

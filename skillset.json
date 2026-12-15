@@ -67,7 +67,8 @@
       "commands": [
         "python3 $D/preflight.py",
         "python3 $D/new_deck.py <프로젝트> --title \"제목\" --kicker \"20분 강의 · …\" [--no-fonts]",
-        "python3 $D/new_deck.py <프로젝트> --style academic --title \"제목\" --kicker \"학술 강의 · …\" [--no-math] [--no-fonts]"
+        "python3 $D/new_deck.py <프로젝트> --style academic --title \"제목\" --kicker \"학술 강의 · …\" [--no-math] [--no-fonts]",
+        "python3 $D/bundle_deck.py <프로젝트> -o <프로젝트>/dist-single/deck.html"
       ]
     },
     {

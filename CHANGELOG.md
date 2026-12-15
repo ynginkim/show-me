@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- 학술 모드에 단계 쌓기와 움직임을 더했다(사용자: "시각적인 자료는 단순하게, 색깔도 제한적으로, 개념만 충실하게, 애니메이션으로 흐름을 읽기 쉽게").
+  - 템플릿: `assets/template-academic/builds.js`·`builds.css`. `data-step="N"`으로 한 걸음씩 쌓고(→·Space·클릭 앞으로, ← 뒤로), `class="f"`는 지금 단계일 때만 빨강, `data-past="dim"`, 노트 `data-note`. 엔진은 0.2.0 그대로이고 장마다 보이지 않는 `data-frag` 대리 요소로 엔진의 차례 나타나기를 쓴다.
+  - 움직임 낱말(`data-motion`, 기하 원형만): draw, extend, sweep, fall(빛 알갱이와 물결), radiate, grow, pop, orbit, move(`data-to`·`data-at`). 시간은 `data-delay`·`data-dur`·`data-ease`(out·io·lin·pop 토큰). 앞으로 한 단계일 때만 재생하고, 뒤로·다시 들어오기·revealAll(인쇄·촬영)·동작 줄이기에서는 최종 상태.
+  - 덱만의 움직임: `scenes.js`의 `ShowMeBuilds.define(name, { init, play })`. 예제 덱의 눈금(`ticks`)이 이것을 쓴다.
+  - `new_deck.py --style academic`이 두 파일을 복사한다.
+  - `check_deck.py`: 요소가 셋 이상인 도식에 단계 없음, 단계 번호 빈틈, 바깥보다 빠르거나 같은 안쪽 단계, 모르는 `data-motion`을 경고하고, 학술 덱은 단계마다 찍는다(`shoot.mjs --steps`, `sheet_steps.png`).
+  - `bundle_deck.py`: 덱을 인터넷 없이 열리는 HTML 한 파일로 묶는다(본문 글꼴은 쓰는 글자만).
+  - 수식이 있는 단일 HTML에서도 이미지를 확대할 수 있다. 번들에 넣지 못한 로컬 이미지와 CSS 파일 참조, 글꼴은 경로와 함께 오류로 보고한다.
+  - 이동 중에 이전 단계로 돌아가거나 장을 떠나면 남은 움직임을 취소한다. 마지막 단계 하나만 남았을 때도 전체 공개는 즉시 끝난다.
+  - 문서: `academic.md`에 원칙(안무, 시간·easing 토큰, 빨강은 초점을 따라감, 최종 상태만으로 읽힘)과 낱말 표, plan-talk에 장마다 단계·움직임 표.
+  - 예제 덱 3·4·6·8장을 단계와 움직임으로 다시 그렸다. 시험: `scripts/test_builds.mjs`(브라우저)와 `test_tools.py` 학술 시험.
+
 - 지니의 PR #1 리뷰 두 가지를 고쳤다.
   - `new_deck.py`: `curl`이 없거나 내려받기에 실패해도 학술 덱을 수식 없이 만든다(`--no-math`와 같은 결과). 실패하면 일부만 남은 `slides/vendor/katex/`를 지운다. 설치 완료 판단은 `katex.min.js`·`katex.min.css`·`auto-render.min.js`와 woff2 글꼴이 모두 있을 때만 한다.
   - `check_deck.py`: 슬라이드가 닫히면 학술 덱 집계를 끝낸다. 마지막 장 뒤의 페이지 푸터 같은 슬라이드 밖 요소는 어느 장의 글자 수·출처 판정에도 들어가지 않는다.
