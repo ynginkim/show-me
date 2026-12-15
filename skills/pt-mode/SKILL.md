@@ -1,6 +1,6 @@
 ---
-name: show-me-mode
-description: "강의·발표에서 브라우저로 넘기는 HTML 슬라이드 덱을 만들거나 고친다. 녹화 영상·화면 캡처·실제 링크를 슬라이드 안에서 재생·스크롤·확대해 보여 주고, 구간별 시간 예산 타이머와 장면 애니메이션을 넣은 뒤, 전 장을 찍어 오류·없는 파일·시간 예산을 검사한다. Lightplay로 만든 영상 프로젝트가 있으면 그 납품 영상과 장면 시각을 가져온다. '강의 자료 만들어줘', '발표 슬라이드', 'HTML 슬라이드', '강연·세미나 발표 자료', '학술 강의·수업·세미나·논문 발표용 슬라이드(흰 바탕 학술 스타일)', '이 영상 에셋으로 슬라이드도 만들어줘', '슬라이드 고쳐줘', '발표 시간 줄여줘' 같은 요청에 쓴다. PPTX·Keynote·Google Slides 파일, PDF 유인물만 필요한 작업, 영상 자체를 만드는 일(showreel-mode)은 범위가 아니다."
+name: pt-mode
+description: "강의·발표 자료를 기획하고 만들거나 수정한다. 새 시연·학술 강의는 show-me HTML을 기본으로 쓰고 기존 Slidev 원본, 별도 발표자 화면, PDF 배포가 필요한 발표는 설치된 Slidev를 쓴다. 강의 개요, 발표자 노트, 리허설·녹취 반영, 발표 시간 조정, 영상·캡처·논문을 활용한 슬라이드, slides.md 수정 및 검수 요청에 쓴다. 편집형 PPTX·Keynote·Google Slides 제작, 슬라이드 없는 유인물과 영상 제작 자체는 제외한다."
 disable-model-invocation: false
 ---
 
@@ -10,19 +10,22 @@ disable-model-invocation: false
 
 이 mode는 요청과 프로젝트 상태를 보고 playbook 하나를 고르고, 단계마다 leaf skill을 읽어 그 결과로 다음 단계를 정한다. leaf는 맡은 결과와 검사 근거, 남은 문제를 돌려주면 끝난다. 반복·재실행·중단은 playbook이 정한다. 다른 skill은 이 mode 폴더의 형제 폴더에 있는 SKILL.md를 직접 읽는다. 도구 경로와 공유 계약은 `../resolve-show-me-tools/SKILL.md`가 정한다.
 
+## 발표 형식과 원본
+
+작업공간의 지침과 정본 표기를 먼저 읽는다. 의도·설명 방식·제작 도구·납품 형식은 따로 결정한다.
+
+- 새 발표는 show-me HTML을 기본으로 한다. 녹화 챕터, 탭, 확대, 로컬 파일 실행이 중요할 때 적합하다. 학술 강의도 같은 엔진을 쓸 수 있다.
+- 기존 Slidev 수정, 명시한 Slidev, 별도 발표자 창, Markdown 기반 발표와 PDF 배포가 필요하면 Slidev를 선택한다. Read `../resolve-show-me-tools/references/slidev.md`. 이후 HTML 전용 초기화·명령·단축키·납품 안내는 적용하지 않는다. CLI는 해당 작업공간에 있을 때만 사용한다.
+- 기존 작품은 형식을 유지한다. `slides.md`와 `public/`, 또는 `slides/index.html`과 show-me 엔진·설정을 확인한다. `dist/`, `exports/`, 보관본은 편집 대상에서 제외한다. 구형 HTML이나 원본이 여럿이면 README·제작노트에서 정본과 실행법을 확인한다. 불명확하면 수정 전에 대상만 확인한다. 자동 변환하거나 엔진을 덮어쓰지 않는다.
+- 개요·대본까지만 요청하면 `plan-talk`까지만 진행한다. 제공한 녹취를 다듬을 때는 문단의 ID·순서·소속 장을 유지하고 교정 범위를 넘지 않는다.
+
 ## 결과물과 판정
 
-| 구분 | 계약 |
-| --- | --- |
-| 결과물 | 덱 프로젝트 폴더. 발표에 들고 가는 `slides/`(index.html, deck.css, scenes.js, engine/, fonts/, media/)와 `talk.md`, `qa/deck/report.md`·`sheet.png`, `제작노트.md` |
-| 에이전트 완료 | `check_deck.py`의 자동 검사 실패 0(페이지·콘솔 오류, 없는 파일, 깨진 미디어, 예산 초과, 설정 오류). 경고는 처리하거나 이유를 남겼다. `sheet.png`·`sheet_interactions.png`와 글이 많은 장을 Read로 열어 봤다. 현장 전용 자료 목록과 재생성 명령을 제작노트에 남겼다 |
-| 사람 판정 | 발표할 화면에서의 맨 뒷줄 가독성과 색, 리허설로 잰 구간별 시간, 영상 소리, 내용·말투가 청중에게 맞는지 |
+결과는 편집할 원본 하나, 요청한 출력, 검수 근거다. 새 덱에는 `talk.md`와 `제작노트.md`를 남긴다. 기존 덱에 계획 파일이 없으면 기존 원본에서 필요한 정보만 읽는다.
 
-납품 보고 끝에 다음 문장으로 사람 판정을 요청한다. 끝내지 못한 항목은 이 문장 앞에 따로 적는다.
-
-> `slides/index.html`을 발표할 화면에서 열어 F(전체 화면)·T(타이머)로 한 번 넘겨 보며 리허설해 주세요. 저는 1920×1080 스크린샷과 오류 검사로 확인했고, 현장 화면의 글자 크기와 소리, 실제 말하는 시간은 확인하지 못했습니다.
-
-검사 스크립트의 exit 0만으로 완료라고 쓰지 않는다(**principle-judge-from-shots**).
+- HTML은 `slides/`를 전달한다. `check_deck.py` 실패 0, 경고 처리, 시트·상호작용·글이 많은 장 열람을 확인한다. 학술 덱의 N은 같은 화면에 노트를 표시하므로 청중 앞에서는 주의한다.
+- Slidev는 원본, 루트 실행 명령과 요청한 내보내기 파일을 전달한다. 빌드·활성 장 수·전 장 PNG·브라우저 동작과 필요한 Presenter 노트를 확인한다.
+- 두 형식 모두 대본 편집 시 노트 본문과 대응, 예상 시간의 근거, 현장 전용 자료, 재현 명령을 확인한다. 자동 검사 결과와 직접 본 내용을 구분한다(**principle-judge-from-shots**). 발표자에게 실제 화면 가독성, 노트 노출, 음량과 리허설 시간을 확인하도록 안내한다. 실행하지 않은 검사는 미확인으로 적는다.
 
 ## 브리프
 
@@ -40,7 +43,7 @@ disable-model-invocation: false
 
 ## 스타일
 
-덱의 모습과 계획 방식은 두 가지다. playbook은 같고, 스타일에 따라 계획 형식, 시작 템플릿, 검사가 달라진다.
+아래 템플릿과 HTML 표기는 show-me 엔진용이다. Slidev에서는 계획 방식과 시각 취향만 참고한다. playbook은 같고, 스타일에 따라 계획 형식, 시작 템플릿, 검사가 달라진다.
 
 | 스타일 | 고르는 때 | 달라지는 것 |
 | --- | --- | --- |
@@ -48,7 +51,7 @@ disable-model-invocation: false
 | `academic` | 학술 강의, 대학 수업, 세미나, 논문·연구 발표처럼 질문과 논증을 따라가는 강의. 또는 사용자가 "학술 스타일", "흰 바탕 강의 슬라이드", "academic"을 말할 때 | 논증 흐름 계획(`../plan-talk/references/argument-template.md`), `new_deck.py --style academic`, 흰 바탕·산세리프·빨강 강조 하나(`../build-deck/references/academic.md`), 장마다 역할과 발표자 노트, 학술 덱 취향 경고 |
 
 - 요청에 신호가 없으면 `show-me`다. 실물 시연과 논증이 섞이면 청중이 강의 뒤에 기억할 것이 "보여 준 화면"인지 "따라온 논증"인지로 정하고, 정한 이유를 `talk.md`에 한 줄 남긴다. 묻지 않는다.
-- 이미 만든 덱은 `<html data-style="academic">`이 있으면 `academic`이다. 고칠 때 스타일을 바꾸지 않는다. 바꾸라는 요청은 새 덱으로 만든다.
+- 이미 만든 HTML 덱은 `<html data-style="academic">`이 있으면 `academic`이다. 고칠 때 스타일을 바꾸지 않는다. 바꾸라는 요청은 새 덱으로 만든다.
 - 학술 덱에서도 녹화·캡처·LIVE 링크 부품은 쓸 수 있다. 다만 카드·알약 라벨 같은 시작 테마 부품은 쓰지 않는다.
 
 ## 진행 방식 선택
@@ -56,9 +59,9 @@ disable-model-invocation: false
 | 요청과 상태 | playbook |
 | --- | --- |
 | 새 강의·발표 자료. 녹화·캡처 같은 원자료나 Lightplay 영상 프로젝트에서 출발해도 같다 | `playbooks/create-deck.md` |
-| 이미 만든 덱 프로젝트(`slides/index.html`이 있다)의 문구·장·순서·시간·미디어·엔진을 고친다 | `playbooks/revise-deck.md` |
+| 이미 만든 HTML 또는 Slidev 프로젝트의 문구·장·순서·시간·미디어·엔진을 고친다 | `playbooks/revise-deck.md` |
 
-맞는 흐름이 없으면(예: PPTX 파일만 원함, 영상만 원함) 범위 밖이라고 말하고 멈춘다. 영상이 필요하면 Lightplay의 showreel-mode로 따로 만들고, 이 mode 안에서 그 mode를 부르지 않는다. 한 번 찾아보면 끝나는 질문이나 오타 한 곳 수정은 playbook 없이 처리하고 `check_deck.py`만 다시 돌린다.
+맞는 흐름이 없으면(예: PPTX 파일만 원함, 영상만 원함) 범위 밖이라고 말하고 멈춘다. 영상이 필요하면 Lightplay의 showreel-mode로 따로 만들고, 이 mode 안에서 그 mode를 부르지 않는다. 한 번 찾아보면 끝나는 질문이나 오타 한 곳 수정은 playbook 없이 처리하고 해당 형식에서 바뀐 범위만 검사한다.
 
 고른 playbook을 끝까지 읽는다. 줄 맨 앞에 `1. `처럼 번호가 있는 단계 문장만 그대로 todo 첫 항목들로 복사하고, 그 뒤에 이 작업의 세부 항목을 붙인다. todo 도구가 없으면 응답 첫 줄 `단계 n/N:` 다음에 원문을 번호 목록으로 쓴다. 실행하지 않는 단계도 지우지 않고 `skip: 이유`를 남긴다.
 
@@ -68,9 +71,9 @@ disable-model-invocation: false
 
 ## 경계
 
-- 원자료와 Lightplay 프로젝트는 읽기만 한다. 변환본과 사본은 덱의 `slides/media/`에 두고 출처를 `media.json`에 남긴다.
+- 원자료와 Lightplay 프로젝트는 읽기만 한다. HTML 변환본은 `slides/media/`에 두고 출처를 `media.json`에 남긴다. Slidev의 공개 자산과 내부 기록은 분리한다.
 - 실제 고객·동료·가족 화면처럼 공개 범위가 걸린 자료는 `--onsite`로 기록하고, 덱을 공개 게시하거나 예제·템플릿으로 재사용하지 않는다(**principle-show-the-real-thing**의 Stop).
-- 엔진(`slides/engine/`)은 고치지 않는다. 덱에 필요한 동작은 `scenes.js`에 쓴다(**principle-content-before-engine**).
+- HTML 엔진(`slides/engine/`)은 고치지 않는다. 덱에 필요한 동작은 `scenes.js`에 쓴다(**principle-content-before-engine**).
 - 사용자가 요청하지 않으면 commit·push·외부 게시·전역 설치를 하지 않는다. playwright-core 설치와 글꼴 내려받기는 네트워크를 쓰므로 처음 한 번 알리고 진행한다.
 
 ## Principles

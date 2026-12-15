@@ -4,7 +4,7 @@
 
 <p align="center">
 <b>말로 설명하기 전에, 실물을 보여 준다.</b><br>
-녹화·캡처·링크를 슬라이드 안에서 틀고 넘기는 HTML 강의 자료. 계획부터 미디어, 덱, 촬영 검사까지.<br>
+pt-mode로 시작하는 발표 기획, 강의 대본과 슬라이드 검수. show-me HTML과 선택형 Slidev.<br>
 Claude Code와 Codex에서 쓰는 강의·발표 자료 하네스.
 </p>
 
@@ -21,13 +21,17 @@ Claude Code와 Codex에서 쓰는 강의·발표 자료 하네스.
 
 ## 무엇을 만드는가
 
+하나의 진입점 `pt-mode`가 새 제작과 수정을 구분한다. 새 시연과 학술 덱은 show-me HTML을 기본으로 쓴다. 기존 Slidev 강의, 별도 발표자 창이나 PDF 배포가 필요한 발표는 [Slidev 작업 절차](skills/resolve-show-me-tools/references/slidev.md)를 따른다. 두 형식 사이의 자동 변환은 제공하지 않는다. 한 발표에서 수정할 원본은 하나다.
+
+아래 기능은 show-me HTML용이다.
+
 - **실물이 도는 슬라이드.** 휴대폰 녹화는 장(chapter)으로 나눠 필요한 곳만 틀고, 긴 문서 캡처는 줄이지 않고 스크롤하고, 실제 페이지는 LIVE 링크로 연다.
 - **시간을 지키는 덱.** 구간마다 시간 예산을 정한다. 발표 중 T를 누르면 구간 타이머가 켜지고, 예산에 가까워지면 주황, 넘기면 빨강으로 알려 준다. Shift+T는 0으로 되돌리고, B는 화면을 잠시 끈다.
 - **말한 다음에 보여 주는 장.** 한 장 안의 요소를 →로 하나씩 꺼내고(예: 내가 한 말 → 그래서 나온 화면), 녹음 한 줄을 버튼으로 그 자리에서 들려준다.
 - **학술 강의 모드.** 수업·세미나·논문 발표는 흰 바탕에 검은 산세리프 글, 빨강 강조 하나만 쓰는 `academic` 스타일로 만든다. 목차 대신 질문에서 반례와 새 질문을 거쳐 답으로 돌아오는 논증 흐름으로 짜고, 장마다 역할과 발표자 노트를 붙이며, 수식은 KaTeX로 그린다.
 - **다시 고칠 수 있는 폴더.** 발표에 들고 가는 `slides/` 하나와 함께 계획(`talk.md`), 미디어 출처(`media.json`), 촬영 검사 기록(`qa/deck/`)을 남긴다.
 
-PPTX·Keynote·Google Slides 파일, PDF 유인물만 만드는 일, 영상 제작 자체는 이 하네스의 범위가 아니다. 영상은 Lightplay가 만들고, show-me는 그 결과를 가져와 슬라이드 안에서 튼다.
+편집형 PPTX·Keynote·Google Slides 파일, 발표 없이 PDF 유인물만 만드는 일, 영상 제작 자체는 이 하네스의 범위가 아니다. 영상은 Lightplay가 만들고, show-me는 그 결과를 가져와 슬라이드 안에서 튼다.
 
 ## 보기
 
@@ -78,7 +82,13 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 
 ## 만들고 고치는 법
 
-강의 자료를 둘 폴더에서 자연어로 요청한다. `show-me-mode`로 시작한다.
+강의 자료를 둘 폴더에서 자연어로 요청한다. Codex에서는 `$pt-mode`, Claude Code에서는 `/pt-mode`로 시작한다. 자연어 요청도 가능하다. 이전 버전에서 업그레이드할 때는 구 진입점이 자동으로 함께 호출되지 않도록 설치 목록을 확인한다.
+
+### 대본과 Slidev
+
+> 이 강의의 [13] 문단을 녹취에 맞춰 다듬어 줘. 다른 문단 번호와 장 순서는 유지해 줘.
+
+장문 원고는 문단의 고정 ID와 장 번호를 분리한다. `check_notes.py`가 양쪽 형식의 노트와 원고를 대조한다. Slidev 경로는 기존 프로젝트의 CLI, @slidev/parser와 내보내기 환경을 사용한다. show-me HTML만 쓸 때 Slidev는 필요 없다.
 
 ### 처음 만들 때
 
@@ -110,7 +120,7 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 
 고치기 전의 전 장을 먼저 찍어 둔다. 고친 뒤 다시 찍어 장마다 비교하고, 바뀐 장이 고치려던 장과 같은지 확인한다. 덱의 엔진은 요청할 때만 새 버전으로 바꾼다.
 
-### 남는 것
+### HTML 제작에서 남는 것
 
 | 결과 | 용도 |
 | --- | --- |
@@ -157,7 +167,7 @@ mode 1개, playbook 2개, skill 6개, principle 4개 (설치 단위 11개).
 
 | 종류 | 이름 | 하는 일 |
 | --- | --- | --- |
-| mode | `show-me-mode` | 자연어로 진입한다. 요청과 프로젝트 상태를 보고 playbook을 고르고 결과물·완료·사람 판정을 맡는다 |
+| mode | `pt-mode` | 자연어로 진입한다. 요청과 프로젝트 상태를 보고 playbook을 고르고 결과물·완료·사람 판정을 맡는다 |
 | playbook | `create-deck`, `revise-deck` | 새 강의 자료(원자료든 Lightplay 영상이든), 만든 덱 고치기(수정 전후 비교) |
 | adapter | `resolve-show-me-tools` | 엔진·템플릿(기본·학술)·스크립트를 한 벌 소유하고 `D` 경로, 환경 점검, 새 덱, 엔진 갱신, 공유 계약을 맡는다 |
 | skill | `plan-talk`, `prepare-media`, `build-deck`, `check-deck`, `link-lightplay` | 청중·시간 계획, 녹화·캡처 변환, 슬라이드·장면 작성, 전 장 촬영·검사, Lightplay 연결 |

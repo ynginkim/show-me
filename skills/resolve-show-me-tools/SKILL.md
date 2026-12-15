@@ -10,6 +10,10 @@ disable-model-invocation: true
 
 이 폴더가 실행 자원을 한 벌 소유한다. 스크립트는 `scripts/`, 엔진과 새 덱 템플릿은 `assets/engine/`, `assets/template/`(기본), `assets/template-academic/`(학술)이다. `new_deck.py`·`check_deck.py`가 `scripts/../assets`에서 엔진을 찾으므로 두 폴더의 상대 배치를 바꾸지 않는다. 라이선스는 저장소의 MIT다.
 
+## 형식별 도구
+
+기존 `slides.md` 또는 Slidev 선택 시 Read `references/slidev.md`. 공통 검사 `scripts/check_notes.py`는 HTML은 Python으로, Slidev는 `scripts/slidev_notes.mjs`와 해당 작업공간의 parser로 읽는다. CLI를 설치하지 않은 환경에서는 HTML 작업만으로 충분하다. 아래의 새 덱과 엔진 관련 명령은 show-me HTML 전용이다.
+
 ## D
 
 - **D**: 이 SKILL.md를 연 실제 경로의 폴더 안 `scripts`의 절대 경로다. `test -f "$D/check_deck.py"`로 확인한다.

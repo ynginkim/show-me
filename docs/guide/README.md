@@ -1,6 +1,10 @@
 # show-me 사용 가이드
 
-## 지금 할 일
+## 시작
+
+Codex에서는 `$pt-mode`, Claude Code에서는 `/pt-mode`를 쓴다. 기존 Slidev 작품을 고치거나 별도 발표자 화면·PDF가 필요하면 [Slidev 경로](../../skills/resolve-show-me-tools/references/slidev.md)를 따른다. 긴 대본을 교정할 때는 노트 번호를 보존하고 수정 전후의 본문을 대조한다.
+
+## show-me HTML로 만들 때
 
 ### 1. 설치하고 점검한다
 
@@ -10,7 +14,7 @@
 npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 ```
 
-Claude Code에서 "강의 자료 만들어 줘"처럼 요청하면 `show-me-mode`가 시작된다. 첫 실행에서 에이전트가 `preflight.py`를 돌려 촬영 도구(playwright-core)가 없으면 설치를 물어본다. 설치는 `skills/resolve-show-me-tools/scripts/node_modules`에만 생긴다.
+Claude Code에서 "강의 자료 만들어 줘"처럼 요청하면 `pt-mode`가 시작된다. 첫 실행에서 에이전트가 `preflight.py`를 돌려 촬영 도구(playwright-core)가 없으면 설치를 물어본다. 설치는 `skills/resolve-show-me-tools/scripts/node_modules`에만 생긴다.
 
 ### 2. 처음 한 번만 답한다
 

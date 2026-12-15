@@ -30,6 +30,7 @@ class DeckParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.slides, self.refs, self.config_text, self._in_cfg, self.players = [], [], None, False, []
         self.style, self.text, self._notes, self._skip = None, [], 0, 0
+        self.notes = []
         self._open, self._depth = False, 0  # inside a <section class="slide">; nested <section> depth
 
     def handle_starttag(self, tag, attrs):
@@ -39,6 +40,7 @@ class DeckParser(HTMLParser):
             self.style = a.get('data-style')
         if tag == 'section' and 'slide' in cls:
             self.slides.append({k[5:]: v for k, v in a.items() if k.startswith('data-')})
+            self.notes.append('')
             self.text.append({'chars': 0, 'notes': False, 'source': False, 'evidence': 'evidence' in cls, 'ui': set(), 'emoji': 0})
             self._open, self._depth = True, 0
         elif tag == 'section' and self._open:
@@ -48,7 +50,10 @@ class DeckParser(HTMLParser):
         if self._open and self._notes and tag == 'aside':
             self._notes += 1
         elif self._open and tag == 'aside' and 'notes' in cls:
-            self._notes, self.text[-1]['notes'] = 1, True
+            self._notes = 1
+            self.notes[-1] += '\n'
+        if self._open and self._notes and tag in ('p', 'br', 'li', 'div'):
+            self.notes[-1] += '\n'
         if self._open and not self._notes:
             t = self.text[-1]
             t['source'] |= bool({'source', 'src'} & set(cls))
@@ -78,7 +83,11 @@ class DeckParser(HTMLParser):
     def handle_data(self, data):
         if self._in_cfg:
             self.config_text += data
-        elif self._open and not self._skip and not self._notes:
+        elif self._open and self._notes and not self._skip:
+            self.notes[-1] += data
+            if re.sub(r'\[\d+\]', '', data).strip():
+                self.text[-1]['notes'] = True
+        elif self._open and not self._skip:
             self.text[-1]['chars'] += len(re.sub(r'\s+', '', data))
             self.text[-1]['emoji'] += len(EMOJI.findall(data))
 
@@ -179,11 +188,13 @@ def main():
     sl = index.parent
     proj = sl.parent if sl.name == 'slides' else sl
     out = Path(a.out).resolve() if a.out else proj / 'qa' / 'deck'
-    out.mkdir(parents=True, exist_ok=True)
     fails, warns = [], []
 
     # ── static ──
     P = DeckParser(); P.feed(index.read_text())
+    if not P.slides:
+        sys.exit('show-me 장이 0개입니다. Slidev는 slides.md 원본과 Slidev CLI로 검사하세요.')
+    out.mkdir(parents=True, exist_ok=True)
     try:
         cfg = json.loads(P.config_text) if P.config_text is not None else {}
         if P.config_text is None:

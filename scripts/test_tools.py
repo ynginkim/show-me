@@ -160,6 +160,29 @@ def main():
             rep = json.loads((d / 'qa/deck/report.json').read_text())
             check(f'static fault detected: {name}', r.returncode == 1 and any(msg in x for x in rep['fails']), rep['fails'])
 
+        # The same page may have several stable paragraph IDs. Gaps are intentional.
+        f = tmp / 'notes.html'
+        f.write_text('<section class="slide"><aside class="notes"><p>[3] 원문</p><p>[7] 예시</p></aside></section>')
+        notes = D / 'check_notes.py'
+        base = tmp / 'notes.json'
+        script = tmp / 'script.txt'
+        script.write_text('[3] 원문\n[7] 예시')
+        r = run(PY, notes, f, '--require-all', '--script', script, '--out', base)
+        check('numbered paragraphs can share a slide', r.returncode == 0 and json.loads(base.read_text())['pages'][0]['ids'] == [3, 7])
+        f.write_text(f.read_text().replace('예시', '교정'))
+        r = run(PY, notes, f, '--baseline', base)
+        check('notes-only edit reported', r.returncode == 0 and json.loads(r.stdout)['changed_slides'] == [1])
+        check('mismatched script rejected', run(PY, notes, f, '--script', script).returncode == 1)
+        f.write_text(f.read_text().replace('[7]', '[3]'))
+        check('duplicate IDs rejected', run(PY, notes, f).returncode == 1)
+        f.write_text('<section class="slide"><aside class="notes">[3]</aside></section>')
+        check('ID without speech rejected', run(PY, notes, f, '--require-all').returncode == 1)
+        f.write_text('<section class="slide"><aside class="notes">[7] 예시</aside></section>')
+        check('missing baseline ID rejected', run(PY, notes, f, '--baseline', base).returncode == 1)
+        f.write_text('<div id="app"></div>')
+        check('a built app is not a show-me slide', run(PY, D / 'check_deck.py', f, '--no-shoot').returncode == 1)
+        check('zero slides are not a valid note audit', run(PY, notes, f).returncode == 1)
+
         # 3. browser fault
         if browser:
             d = copy_sample(tmp, 'f_scene_error')

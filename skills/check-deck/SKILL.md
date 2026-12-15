@@ -8,11 +8,28 @@ disable-model-invocation: true
 
 Read ../resolve-show-me-tools/SKILL.md
 
+Slidev를 선택했다면 Read `../resolve-show-me-tools/references/slidev.md`. 이 문서의 HTML 전용 파일 경로와 명령은 건너뛰고 해당 단계의 공통 기준만 적용한다.
+
 입력은 덱 프로젝트(또는 `slides/` 폴더), 선택으로 기준 촬영본 폴더와 상호작용 목록이다. 결과는 `qa/deck/`의 촬영본, `sheet.png`, `sheet_interactions.png`, `report.md`·`report.json`, (기준이 있으면) `compare/`와, 에이전트가 직접 본 장과 발견이다. 고치는 일은 build-deck이, 몇 번 반복할지는 playbook이 정한다. 덱 파일을 고치지 않는다.
 
 Read `../principle-judge-from-shots/SKILL.md`. **principle-judge-from-shots**를 적용한다.
 
-## 실행
+## 대본 검사
+
+`check_notes.py`의 실제 경로는 `D` 아래다. HTML과 Slidev 모두 원본에서 노트 본문과 ID를 추출한다. 결과는 장별 ID·글자 수·공백을 정규화한 해시이며 대사 원문은 저장하지 않는다. 수정 전과 후의 결과를 서로 다른 파일로 보존한다.
+
+```bash
+python3 "$D/check_notes.py" "$ENTRY" --out "$BEFORE"
+python3 "$D/check_notes.py" "$ENTRY" --baseline "$BEFORE" --out "$AFTER"
+```
+
+- ENTRY는 HTML 원본 또는 Slidev Markdown이다. Slidev는 루트 parser를 사용한다. 모든 장에 대사가 필요할 때만 `--require-all`을 붙인다.
+- [숫자]로 시작하는 문단을 비교한다. 빈 번호를 채우지 않는다. 중복 번호·내용 없는 번호는 실패다. `--baseline`은 위치·순서·장 수를 유지하는 수정에 사용한다. changed_slides와 실제 요청을 대조한다. 순서를 바꾸는 작업은 새 위치와 기존 ID를 직접 대조한다.
+- 전체 대본이 별도 파일에 있다면 대사만 있는 [숫자] 형식의 파일을 `--script`로 주어 본문·순서를 비교한다. 일부 발췌나 계획 표는 전체 대본으로 넣지 않는다. 일반 글자 수에는 표식과 지시문이 섞일 수 있으므로 발화 시간은 직접 보정한다.
+
+## HTML 실행
+
+기존 촬영·보고서가 있으면 아래 명령에 `--out`으로 새 검사 경로를 지정한다. 기본 경로에서 다시 실행하면 이전 촬영본이 교체된다.
 
 ```bash
 python3 $D/check_deck.py <프로젝트>                                   # 정적 검사 + 촬영 + 시트 + 보고서

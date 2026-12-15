@@ -2,7 +2,7 @@
   "schema_version": 1,
   "language": "ko",
   "entry_policy": {
-    "show-me-mode": true
+    "pt-mode": true
   },
   "adapters": [
     {

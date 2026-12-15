@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 강의·발표의 진입점을 `show-me-mode`에서 `pt-mode`로 변경했다. 기존 HTML 엔진과 덱은 유지한다.
+- Slidev가 준비된 작업공간에서는 Markdown 정본과 루트 CLI로 발표를 만들고 수정할 수 있다. HTML 검사기는 장이 없는 입력을 거부한다.
+- 대본 우선 기획, 고정 문단 ID와 리허설 기록, 두 형식의 노트 대조 도구를 추가했다.
+
 - 지니의 PR #1 리뷰 두 가지를 고쳤다.
   - `new_deck.py`: `curl`이 없거나 내려받기에 실패해도 학술 덱을 수식 없이 만든다(`--no-math`와 같은 결과). 실패하면 일부만 남은 `slides/vendor/katex/`를 지운다. 설치 완료 판단은 `katex.min.js`·`katex.min.css`·`auto-render.min.js`와 woff2 글꼴이 모두 있을 때만 한다.
   - `check_deck.py`: 슬라이드가 닫히면 학술 덱 집계를 끝낸다. 마지막 장 뒤의 페이지 푸터 같은 슬라이드 밖 요소는 어느 장의 글자 수·출처 판정에도 들어가지 않는다.
