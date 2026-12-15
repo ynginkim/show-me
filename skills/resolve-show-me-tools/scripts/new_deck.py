@@ -4,10 +4,11 @@
 usage: new_deck.py <project> [--title "제목"] [--kicker "20분 강의 · ..."] [--style show-me|academic] [--no-math] [--no-fonts] [--update-engine]
 
 Creates <project>/slides/{index.html, deck.css, scenes.js, engine/, fonts/, media/} and <project>/qa/deck/.
-- --style academic: the starter is assets/template-academic/ (white page, sans-serif text, one red accent, argument roles, speaker notes).
+- --style academic: the starter is assets/template-academic/ (white page, sans-serif text, one red accent, argument roles, speaker notes)
+  plus builds.js and builds.css (step-by-step builds: data-step, data-motion).
 - KaTeX (MIT) is copied into slides/vendor/katex/ from the npm tarball
   unless --no-math or the download fails; then the KaTeX block is removed from the new index.html so no request fails.
-- Never overwrites index.html, deck.css, scenes.js (the deck owns them after creation).
+- Never overwrites index.html, deck.css, scenes.js, builds.js, builds.css (the deck owns them after creation).
 - engine/: copied from this skill's assets. If the deck already has an engine that differs, it is left alone and
   reported, unless --update-engine: then the old copy is kept in slides/engine/.prev-<version>-<time>/.
 - fonts/: Pretendard (variable) and JetBrains Mono 500/700, SIL OFL. Copied from local font folders when present,
@@ -147,7 +148,7 @@ def main():
     math = None
     if academic and not a.no_math and not (sl / 'index.html').exists():
         math = setup_katex(sl / 'vendor' / 'katex')
-    for name in ('index.html', 'deck.css', 'scenes.js'):
+    for name in ('index.html', 'deck.css', 'scenes.js') + (('builds.js', 'builds.css') if academic else ()):
         dst = sl / name
         if dst.exists():
             kept.append(name); continue

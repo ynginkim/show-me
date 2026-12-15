@@ -4,7 +4,7 @@
 usage: check_deck.py <project | slides dir | index.html> [--out <dir>] [--pw <playwright dir>] [--baseline <shots dir>]
                      [--actions <json>] [--only 3,5] [--no-shoot] [--no-auto]
 
-Writes <project>/qa/deck/ (or --out): shots/*.png + shoot.json, sheet.png, sheet_interactions.png, compare/ (with
+Writes <project>/qa/deck/ (or --out): shots/*.png + shoot.json, sheet.png, sheet_interactions.png, sheet_steps.png (academic), compare/ (with
 --baseline), report.md and report.json. Exit 1 when a mechanical check fails (page/console errors, missing local
 files, broken media, budgets over the talk length, invalid config). Exit 0 does not mean the deck is good: the report
 lists what only eyes on the shots and a rehearsal on the real screen can judge.
@@ -12,7 +12,10 @@ lists what only eyes on the shots and a rehearsal on the real screen can judge.
 Academic decks (<html data-style="academic">) also get taste warnings, never failures: product-UI parts (card, chip,
 pill, badge, icon classes, emoji), evidence slides without a source line, slides without a role (data-role) or
 speaker notes (aside.notes), and monotone text density (the same density band four slides in a row, or no sparse or
-no dense slide at all)."""
+no dense slide at all). Step builds (builds.js) get cheap static warnings too: a diagram (svg.diagram) with three or
+more shapes but no data-step, step numbers that do not run 1, 2, 3 …, an inner data-step not later than its outer
+one, and data-motion names that are neither built in nor defined in the deck's scenes.js. Academic decks are also
+shot once per step (shots/sNN-stepK.png, sheet_steps.png)."""
 import argparse, json, re, shutil, subprocess, sys, datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -25,12 +28,19 @@ EMOJI = re.compile('[\U0001F300-\U0001FAFF\u2600-\u26FF]')
 SPARSE, DENSE = 70, 180  # visible characters per slide (speaker notes excluded)
 
 
+# builds.js의 기본 data-motion 낱말(템플릿 builds.js의 MOTIONS와 같아야 한다; test_tools.py가 맞춰 본다).
+MOTIONS = ('draw', 'extend', 'sweep', 'fall', 'radiate', 'grow', 'pop', 'orbit', 'move')
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr', 'param'}
+SHAPES = {'line', 'path', 'circle', 'rect', 'polyline', 'polygon', 'ellipse', 'text'}
+
+
 class DeckParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.slides, self.refs, self.config_text, self._in_cfg, self.players = [], [], None, False, []
         self.style, self.text, self._notes, self._skip = None, [], 0, 0
         self._open, self._depth = False, 0  # inside a <section class="slide">; nested <section> depth
+        self._stack = []  # open elements inside the slide: (tag, step or None, in svg.diagram)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -39,8 +49,9 @@ class DeckParser(HTMLParser):
             self.style = a.get('data-style')
         if tag == 'section' and 'slide' in cls:
             self.slides.append({k[5:]: v for k, v in a.items() if k.startswith('data-')})
-            self.text.append({'chars': 0, 'notes': False, 'source': False, 'evidence': 'evidence' in cls, 'ui': set(), 'emoji': 0})
-            self._open, self._depth = True, 0
+            self.text.append({'chars': 0, 'notes': False, 'source': False, 'evidence': 'evidence' in cls, 'ui': set(), 'emoji': 0,
+                              'steps': [], 'nested': [], 'motions': set(), 'shapes': 0})
+            self._open, self._depth, self._stack = True, 0, []
         elif tag == 'section' and self._open:
             self._depth += 1
         if tag in ('script', 'style'):
@@ -49,6 +60,25 @@ class DeckParser(HTMLParser):
             self._notes += 1
         elif self._open and tag == 'aside' and 'notes' in cls:
             self._notes, self.text[-1]['notes'] = 1, True
+        if self._open and not self._notes:
+            t = self.text[-1]
+            dia = (tag == 'svg' and 'diagram' in cls) or bool(self._stack and self._stack[-1][2])
+            step = None
+            for k in ('data-step', 'data-at'):
+                v = (a.get(k) or '').strip()
+                if v:
+                    step = int(v) if v.isdigit() else -1
+                    t['steps'].append(step)
+            if step is not None and a.get('data-step'):
+                outer = [x[1] for x in self._stack if x[1] is not None]
+                if outer and step <= max(outer):
+                    t['nested'].append((max(outer), step))
+            if a.get('data-motion'):
+                t['motions'].add(a['data-motion'].strip())
+            if dia and tag in SHAPES:
+                t['shapes'] += 1
+            if tag not in VOID:
+                self._stack.append((tag, step if a.get('data-step') else None, dia))
         if self._open and not self._notes:
             t = self.text[-1]
             t['source'] |= bool({'source', 'src'} & set(cls))
@@ -62,7 +92,15 @@ class DeckParser(HTMLParser):
             if a.get(k):
                 self.refs.append({'slide': len(self.slides), 'tag': tag, 'attr': k, 'url': a[k]})
 
+    def handle_startendtag(self, tag, attrs):  # <line .../>: open and close at once
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID:
+            self.handle_endtag(tag)
+
     def handle_endtag(self, tag):
+        if self._open and not self._notes and any(x[0] == tag for x in self._stack):
+            while self._stack and self._stack.pop()[0] != tag:
+                pass
         if tag == 'script':
             self._in_cfg = False
         if tag in ('script', 'style') and self._skip:
@@ -83,7 +121,28 @@ class DeckParser(HTMLParser):
             self.text[-1]['emoji'] += len(EMOJI.findall(data))
 
 
-def academic_checks(P, warns):
+def step_issues(t, known):
+    """Step and motion problems on one slide: diagram without steps, gaps, nested steps that do nothing, unknown motions."""
+    out, nums = [], sorted(set(t['steps']))
+    if t['shapes'] >= 3 and not nums:
+        out.append(f"도식 요소 {t['shapes']}개인데 단계 없음")
+    if nums and (nums[0] != 1 or nums != list(range(1, len(nums) + 1))):
+        out.append('단계 번호 빈틈·순서 ' + ','.join(map(str, nums)))
+    if t['nested']:
+        out.append('바깥보다 빠르거나 같은 안쪽 단계 ' + ','.join(f'{o}>{i}' for o, i in t['nested']))
+    bad = sorted(t['motions'] - set(known))
+    if bad:
+        out.append('모르는 data-motion ' + ','.join(bad))
+    return out
+
+
+def custom_motions(index: Path):
+    """data-motion names a deck adds in scenes.js with ShowMeBuilds.define('name', ...)."""
+    sc = index.parent / 'scenes.js'
+    return re.findall(r"define\(\s*['\"]([\w-]+)['\"]", sc.read_text(errors='replace')) if sc.exists() else []
+
+
+def academic_checks(P, warns, known=MOTIONS):
     """Taste warnings for an academic deck. Returns per-slide rows for the report."""
     rows = []
     for i, (s, t) in enumerate(zip(P.slides, P.text)):
@@ -101,8 +160,12 @@ def academic_checks(P, warns):
             issues.append('역할(data-role) 없음')
         if not t['notes']:
             issues.append('발표자 노트 없음')
-        rows.append({'n': i + 1, 'role': role, 'chars': t['chars'], 'band': band, 'notes': t['notes'], 'source': t['source'], 'issues': issues})
-    for key, label in (('제품 UI', '제품 UI 부품(카드·알약 라벨·아이콘·그림 문자)'), ('출처 줄', '출처 줄이 없는 근거 장'), ('역할', '역할(data-role)이 없는 장'), ('노트', '발표자 노트가 없는 장')):
+        issues += step_issues(t, known)
+        rows.append({'n': i + 1, 'role': role, 'chars': t['chars'], 'band': band, 'notes': t['notes'], 'source': t['source'],
+                     'steps': len(set(t['steps'])), 'issues': issues})
+    for key, label in (('제품 UI', '제품 UI 부품(카드·알약 라벨·아이콘·그림 문자)'), ('출처 줄', '출처 줄이 없는 근거 장'), ('역할', '역할(data-role)이 없는 장'), ('노트', '발표자 노트가 없는 장'),
+                       ('단계 없음', '요소가 셋 이상인 도식인데 data-step이 없는 장(한 번에 하나씩 쌓는다)'), ('빈틈', 'data-step 번호가 1부터 이어지지 않는 장'),
+                       ('안쪽 단계', '안쪽 data-step이 바깥 단계보다 빠르거나 같은 장(안쪽은 바깥이 나온 뒤에야 보인다)'), ('data-motion', '모르는 data-motion을 쓴 장(academic.md의 낱말 표 또는 scenes.js의 define)')):
         hit = [r['n'] for r in rows if any(key in x or (key == '제품 UI' and '그림 문자' in x) for x in r['issues'])]
         if hit:
             warns.append(f'학술 덱: {label} {hit}')
@@ -220,7 +283,7 @@ def main():
             bad_chap.append(pl)
     if bad_chap:
         fails.append(f'플레이어 data-chap 형식 오류 {len(bad_chap)}개')
-    academic = academic_checks(P, warns) if P.style == 'academic' else None
+    academic = academic_checks(P, warns, MOTIONS + tuple(custom_motions(index))) if P.style == 'academic' else None
     unknown_sec = [(i + 1, s.get('sec')) for i, s in enumerate(P.slides) if s.get('sec') and s.get('sec') not in secs]
     if unknown_sec:
         fails.append(f'설정에 없는 data-sec {unknown_sec}')
@@ -276,6 +339,8 @@ def main():
             cmd.append('--no-auto')
         if a.frags:
             cmd.append('--frags')
+        if P.style == 'academic':
+            cmd.append('--steps')  # 단계마다 한 장씩: shots/sNN-stepK.png, sheet_steps.png
         if (out / 'shots').exists():
             shutil.rmtree(out / 'shots')
         r = subprocess.run(cmd, capture_output=True, text=True)
@@ -295,6 +360,9 @@ def main():
             shots = sorted((out / 'shots').glob('s[0-9][0-9].png'))
             byn = {s['n']: s for s in shoot['slides']}
             sheet(shots, [f"{p.stem} · {byn.get(int(p.stem[1:]), {}).get('sec') or '-'} · {byn.get(int(p.stem[1:]), {}).get('title', '')[:22]}" for p in shots], out / 'sheet.png')
+            stepped = [f for s in shoot['slides'] for f in s.get('steps') or []]
+            if stepped:
+                sheet([out / 'shots' / f for f in stepped], [f[:-4] for f in stepped], out / 'sheet_steps.png')
             inter = [out / 'shots' / x['shot'] for x in shoot['interactions']]
             sheet(inter, [x['name'] for x in shoot['interactions']], out / 'sheet_interactions.png')
     cmp = None
@@ -325,8 +393,8 @@ def main():
         L += [f"- {n}장: {x['el']} {x.get('box', x.get('over'))}" for n, x in det[:30]]
     if academic is not None:
         L += ['\n## 학술 덱 검사(취향, 경고만)\n', f'밀도: 성김 ≤ {SPARSE}자, 빽빽 ≥ {DENSE}자(발표자 노트 제외). 판정은 촬영본으로 한다.\n',
-              '| 장 | 역할 | 글자 | 밀도 | 노트 | 출처 | 걸린 것 |', '| ---: | --- | ---: | --- | --- | --- | --- |']
-        L += [f"| {r['n']} | {r['role'] or '-'} | {r['chars']} | {r['band']} | {'있음' if r['notes'] else '-'} | {'있음' if r['source'] else '-'} | {'; '.join(r['issues']) or '-'} |" for r in academic]
+              '| 장 | 역할 | 글자 | 밀도 | 단계 | 노트 | 출처 | 걸린 것 |', '| ---: | --- | ---: | --- | ---: | --- | --- | --- |']
+        L += [f"| {r['n']} | {r['role'] or '-'} | {r['chars']} | {r['band']} | {r.get('steps') or '-'} | {'있음' if r['notes'] else '-'} | {'있음' if r['source'] else '-'} | {'; '.join(r['issues']) or '-'} |" for r in academic]
     if missing:
         L += ['\n## 없는 파일\n'] + [f"- {m['slide']}장 {m['where']}: `{m['url']}`" for m in missing]
     if machine_local:
@@ -339,7 +407,7 @@ def main():
         L += ['\n## 현장 전용 자료\n', '공개 게시·예제 재사용을 하지 않는다: ' + ', '.join(onsite)]
     L += ['\n## 눈으로 볼 것(에이전트)\n', '- `sheet.png`, `sheet_interactions.png`, 그리고 글이 많은 장은 `shots/sNN.png`를 원본 크기로 연다.',
           '- 볼 것: 맨 뒷줄에서 읽힐 글자 크기, 한 장에 한 메시지, 겹침·잘림, 영상 첫 프레임이 검은 화면이 아닌지, 청중의 말인지.',
-          *(['- 학술 덱: 한 장에 생각 한 걸음인지, 카드 격자·알약 라벨·장식 아이콘처럼 제품 화면 같은 장이 없는지, 색이 표지 밖으로 번지지 않았는지, 근거 장의 출처 줄이 읽히는지, 수식이 원문 그대로 남지 않고 그려졌는지.'] if academic is not None else []),
+          *(['- 학술 덱: 한 장에 생각 한 걸음인지, 카드 격자·알약 라벨·장식 아이콘처럼 제품 화면 같은 장이 없는지, 색이 표지 밖으로 번지지 않았는지, 근거 장의 출처 줄이 읽히는지, 수식이 원문 그대로 남지 않고 그려졌는지.', '- 학술 덱 단계: `sheet_steps.png`에서 단계마다 새 생각 하나만 더해지는지, 빨강이 지금 단계 하나만 따라가는지, 지난 것은 회색·검정으로 물러났는지.'] if academic is not None else []),
           '\n## 사람 확인(미확인)\n', '- 발표할 화면(프로젝터·대형 모니터)에서의 가독성과 색', '- 리허설로 잰 구간별 시간(T 타이머)',
           '- 영상 소리와 음량', '- 내용과 말투가 청중에게 맞는지']
     (out / 'report.md').write_text('\n'.join(L) + '\n')

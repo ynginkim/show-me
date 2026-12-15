@@ -57,6 +57,9 @@
 | `data-shot-wait` | 촬영 전 대기(ms). 들어올 때 움직이는 장면이 끝나는 시간 |
 | `data-role` | 학술 덱에서 장의 역할(표지·질문·명제·직관·예시·반례·근거·해석·새 질문·맥락·회수). 엔진은 읽지 않고 `check_deck.py`가 읽는다 |
 
+| `data-step`, `data-at` | 학술 덱(`builds.js`)의 단계 번호. 요소 속성이다. `data-motion` 등 나머지 낱말은 `../build-deck/references/academic.md` |
+| `data-steps`, `data-now` | `builds.js`가 장에 적는 단계 수와 지금 단계(읽기 전용). 촬영 도구가 `data-steps`를 읽는다 |
+
 학술 덱은 `<html data-style="academic">`으로 표시한다. 장의 마지막 `<aside class="notes">`는 발표자 노트이고, 덱 CSS가 숨기며 `check_deck.py`의 글자 수에서 빠진다. KaTeX 같은 덱 전용 외부 자산은 `slides/vendor/`에 둔다.
 
 ## media.json

@@ -47,6 +47,8 @@ The layout names of the academic starter (`cover`, `center`, `question`, `statem
 
 ## README sample sheet
 
+`assets/academic-deck.jpg` and `assets/academic-builds.jpg` are contact sheets of `examples/academic-deck` (every slide, and every build step), shot with `check_deck.py`.
+
 `assets/sample-deck.jpg` is a contact sheet of the sample deck, shot with this repository's `check_deck.py`. It shows only the generated sample media.
 
 ## Quoted texts

@@ -43,7 +43,15 @@ python3 $D/new_deck.py <프로젝트> --title "제목" --kicker "20분 강의 ·
 python3 $D/new_deck.py <프로젝트> --style academic --title "제목" --kicker "학술 강의 · …" [--no-math] [--no-fonts]
 ```
 
-학술 덱은 `assets/template-academic/`에서 시작한다(`<html data-style="academic">`, 흰 바탕, 장마다 `data-role`과 `aside.notes`). 글꼴은 기본 덱과 같은 Pretendard·JetBrains Mono이고(산세리프), KaTeX(MIT)를 npm 묶음에서 받아 `slides/vendor/katex/`에 둔다(약 0.6 MB). `--no-math`이거나 받지 못하면 새 index.html에서 KaTeX 블록을 빼서 없는 파일 요청이 남지 않게 한다. 결과 JSON의 `math`가 그 결과다.
+학술 덱은 `assets/template-academic/`에서 시작한다(`<html data-style="academic">`, 흰 바탕, 장마다 `data-role`과 `aside.notes`). 글꼴은 기본 덱과 같은 Pretendard·JetBrains Mono이고(산세리프), KaTeX(MIT)를 npm 묶음에서 받아 `slides/vendor/katex/`에 둔다(약 0.6 MB). `--no-math`이거나 받지 못하면 새 index.html에서 KaTeX 블록을 빼서 없는 파일 요청이 남지 않게 한다. 결과 JSON의 `math`가 그 결과다. 학술 덱에는 단계 쌓기 파일 `builds.js`·`builds.css`도 들어간다(`data-step`, `data-motion`; 덱이 소유하고 다시 실행해도 덮어쓰지 않는다). 낱말과 원칙은 `../build-deck/references/academic.md`의 "단계 쌓기와 움직임".
+
+## 파일 하나로 내보내기
+
+```bash
+python3 $D/bundle_deck.py <프로젝트> -o <프로젝트>/dist-single/deck.html
+```
+
+CSS, JS, KaTeX, 그림, 영상, 글꼴을 data URL로 넣은 HTML 한 파일을 만든다. 인터넷 없이 열린다. 본문 글꼴은 덱이 보여 줄 글자만 남긴다(fontTools와 brotli가 있을 때; 없으면 통째로 넣고 알린다). 덱에 Pretendard 파일이 없으면 `--font`, 로컬 글꼴 폴더, jsdelivr 순으로 찾는다. 로컬 참조가 남거나 `--max-mb`(기본 60)를 넘으면 exit 1.
 
 ## 엔진 갱신
 
@@ -62,7 +70,8 @@ python3 $D/new_deck.py <프로젝트> --style academic --title "제목" --kicker
 | `python3 $D/prep_media.py video\|image\|thumbs\|poster\|list …` | 원자료 변환과 출처 기록 | prepare-media |
 | `python3 $D/import_lightplay.py <Lightplay 프로젝트> <덱 프로젝트> [--dry-run]` | Lightplay 납품 영상·포스터·자막·장면 시각 가져오기 | link-lightplay |
 | `python3 $D/check_deck.py <프로젝트> [--baseline <shots>] [--actions <json>] [--frags] [--only 3,5] [--no-shoot]` | 정적 검사, 촬영, 시트, 비교, 보고서 | check-deck |
-| `node $D/shoot.mjs --deck <index.html> --out <폴더>` | 촬영만(check_deck이 부른다) | check-deck |
+| `node $D/shoot.mjs --deck <index.html> --out <폴더> [--frags] [--steps]` | 촬영만(check_deck이 부른다. 학술 덱은 `--steps`로 단계마다) | check-deck |
+| `python3 $D/bundle_deck.py <프로젝트> -o <out.html> [--font] [--no-subset] [--katex-fonts core\|all]` | HTML 한 파일로 묶기 | build-deck, check-deck |
 | `python3 $D/compare_shots.py <기준> <대상> --out <폴더>` | 촬영본 비교만(check_deck이 부른다) | check-deck |
 
 ## 자료 위치
