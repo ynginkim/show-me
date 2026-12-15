@@ -55,6 +55,9 @@
 | `data-title` | 전체 보기(G)와 검사 보고의 제목 |
 | `data-plan` | 이 장의 예상 시간(초). 구간 예산 대조에 쓴다 |
 | `data-shot-wait` | 촬영 전 대기(ms). 들어올 때 움직이는 장면이 끝나는 시간 |
+| `data-role` | 학술 덱에서 장의 역할(표지·질문·명제·직관·예시·반례·근거·해석·새 질문·맥락·회수). 엔진은 읽지 않고 `check_deck.py`가 읽는다 |
+
+학술 덱은 `<html data-style="academic">`으로 표시한다. 장의 마지막 `<aside class="notes">`는 발표자 노트이고, 덱 CSS가 숨기며 `check_deck.py`의 글자 수에서 빠진다. KaTeX 같은 덱 전용 외부 자산은 `slides/vendor/`에 둔다.
 
 ## media.json
 

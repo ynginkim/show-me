@@ -10,7 +10,7 @@ Read ../resolve-show-me-tools/SKILL.md
 
 입력은 `talk.md`, `slides/media/`와 `media.json`, 새 덱 템플릿이나 기존 `slides/`다. 결과는 고친 `slides/index.html`, `deck.css`, `scenes.js`와 엔진 후보 메모다. `slides/engine/`은 고치지 않는다. 직접 불러도 같다.
 
-Read `references/components.md`. 엔진이 해석하는 속성, 부품, `ShowMe` API가 거기 있다.
+Read `references/components.md`. 엔진이 해석하는 속성, 부품, `ShowMe` API가 거기 있다. 학술 덱(`<html data-style="academic">`)이면 Read `references/academic.md`도 읽고, 그 문서의 레이아웃·수식·도식·노트 규칙이 아래 3·4·6·7단계의 시작 테마 부품보다 먼저다.
 
 Read `../principle-content-before-engine/SKILL.md`, Read `../principle-audience-words/SKILL.md`. **principle-content-before-engine**, **principle-audience-words**를 적용한다.
 

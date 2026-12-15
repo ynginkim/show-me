@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko" data-style="academic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림자 두 개로 지구 둘레를 재다</title>
+<link rel="stylesheet" href="engine/show-me.css">
+<link rel="stylesheet" href="fonts/fonts.css">
+<!-- katex:start -->
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<!-- katex:end -->
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<!-- show-me 학술 모드 예시 덱. 계획은 ../talk.md(논증 흐름), 규칙은 build-deck의 references/academic.md. -->
+
+<!-- 1 표지 -->
+<section class="slide cover" data-sky="#ffffff" data-tone="light" data-notop data-role="표지" data-title="표지" data-plan="30">
+  <div class="cover-text">
+    <div class="kicker">예시 강의 · 학술 모드 · 15분</div>
+    <h1>그림자 두 개로<br>지구 둘레를 재다</h1>
+    <p class="byline">에라토스테네스의 측정과 그 가정</p>
+  </div>
+  <div class="keys"><b>←</b><b>→</b> 넘기기 · <b>G</b> 전체 보기 · <b>F</b> 전체 화면 · <b>T</b> 타이머 · <b>N</b> 노트 · <b>B</b> 화면 끄기</div>
+  <aside class="notes">[1] 오늘은 기원전 3세기의 측정 하나를 따라갑니다. 계산은 초등 산수지만, 끝에 가서는 그 계산이 무엇을 믿고 있었는지를 묻게 됩니다.</aside>
+</section>
+
+<!-- 2 질문 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="질문" data-title="질문" data-plan="45">
+  <div class="center"><p class="question">막대 두 개와 그림자만으로<br>지구의 크기를 알 수 있을까?</p></div>
+  <aside class="notes">[2] 질문을 읽고 잠깐 멈춥니다. 비행기도 위성도 없던 시대에 무엇을 잴 수 있었을지 청중이 한 가지씩 떠올리게 합니다.</aside>
+</section>
+
+<!-- 3 직관 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="직관" data-title="같은 정오, 다른 그림자" data-plan="90">
+  <h2 class="t">같은 정오, 다른 그림자</h2>
+  <div class="prose narrow">
+    <p>하짓날 정오, 시에네(지금의 아스완)에서는 깊은 우물 바닥까지 햇빛이 닿았다. 해가 머리 바로 위에 있었다는 뜻이다.</p>
+    <p>같은 시각 북쪽 알렉산드리아에 세운 막대에는 짧은 그림자가 생겼다.</p>
+  </div>
+  <figure class="side">
+    <svg class="diagram" viewBox="0 0 760 940" width="760" height="940" role="img" aria-label="둥근 땅 위 두 도시의 막대와 나란한 햇빛, 지구 중심에서 벌어진 같은 각">
+      <path d="M 45.8 501.7 A 520 520 0 0 1 714.2 501.7" class="ink"/>
+      <line x1="380" y1="30" x2="380" y2="290"/>
+      <line x1="588.7" y1="30" x2="588.7" y2="326.8"/>
+      <line x1="380" y1="380" x2="380" y2="290" class="ink"/>
+      <line x1="557.9" y1="411.4" x2="588.7" y2="326.8" class="ink"/>
+      <path d="M 557.9 411.4 A 520 520 0 0 1 588.7 423.7" class="ink" stroke-width="7"/>
+      <line x1="380" y1="900" x2="380" y2="380" stroke-dasharray="6 8"/>
+      <line x1="380" y1="900" x2="557.9" y2="411.4" stroke-dasharray="6 8"/>
+      <path d="M 380 820 A 80 80 0 0 1 407.4 824.8"/>
+      <circle cx="380" cy="900" r="5" class="dot"/>
+      <text x="300" y="350">시에네</text>
+      <text x="606" y="400">알렉산드리아</text>
+      <text x="418" y="800" class="s">같은 각 7.2° (과장해 그림)</text>
+      <text x="398" y="60" class="s">나란한 햇빛</text>
+      <text x="640" y="497" class="s mark">그림자</text>
+      <text x="398" y="930" class="s">지구 중심</text>
+    </svg>
+  </figure>
+  <aside class="notes">[3] 두 사실만 놓습니다. 한 곳에는 그림자가 없고, 북쪽 다른 곳에는 그림자가 있다. 햇빛이 나란히 온다고 보면, 그림자 각은 두 도시가 지구 중심에서 벌어진 각과 같아집니다. 그림의 점선이 그 각입니다.</aside>
+</section>
+
+<!-- 4 예시: 계산 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="예시" data-title="1/50 바퀴" data-plan="120">
+  <h2 class="t">1/50 바퀴</h2>
+  <div class="prose">
+    <p>알렉산드리아의 그림자 각은 원 한 바퀴의 50분의 1이었다.</p>
+    <div class="math">$$ \frac{7.2^\circ}{360^\circ} = \frac{1}{50} $$</div>
+    <p>두 도시 사이는 약 5,000스타디아. 그러면 둘레는</p>
+    <div class="math">$$ C = 50 \times 5000 = 250{,}000\ \text{스타디아} $$</div>
+  </div>
+  <p class="source">출처: 클레오메데스, 『천체의 원운동』 1권 7장. 숫자는 그가 전한 값이다. 1스타디아의 길이는 학자마다 다르게 본다.</p>
+  <aside class="notes">[4] 계산은 비례식 하나입니다. 각이 한 바퀴의 1/50이면 거리도 둘레의 1/50입니다. 스타디아를 미터로 바꾸는 값은 논쟁이 있으니 정확도 자랑은 하지 않습니다. 중요한 것은 방법입니다.</aside>
+</section>
+
+<!-- 5 근거 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="a" data-role="근거" data-title="측정이 지도의 눈금이 되다" data-plan="75">
+  <h2 class="t">측정이 지도의 눈금이 되다</h2>
+  <div class="evidence">
+    <figure><img src="media/eratosthenes_map.jpg" alt="에라토스테네스 세계 지도를 1883년에 복원한 그림" data-zoom="media/eratosthenes_map.jpg"></figure>
+    <div class="evidence-copy">
+      <p class="claim">그는 이 둘레를 바탕으로 알려진 세계에 선을 그었다.</p>
+      <p class="muted">남북과 동서로 그은 선은 지금의 위선·경선과 닮았다. 그림은 후대의 복원이며 원본 지도는 남아 있지 않다.</p>
+    </div>
+  </div>
+  <p class="source">그림: E. H. Bunbury, A History of Ancient Geography (1883)의 에라토스테네스 세계 지도 복원. 퍼블릭 도메인, Wikimedia Commons “Mappa di Eratostene.jpg”.</p>
+  <aside class="notes">[5] 측정은 숫자 하나로 끝나지 않았습니다. 지도에 눈금을 주는 데 쓰였습니다. 다만 이 그림은 19세기 복원이라는 점을 꼭 말합니다.</aside>
+</section>
+
+<!-- 6 반례 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="b" data-role="반례" data-title="같은 그림자, 다른 세계" data-plan="120">
+  <h2 class="t">같은 그림자, 다른 세계</h2>
+  <div class="split">
+    <div><h3>둥근 땅, 먼 해</h3><p>햇빛은 나란하고 땅이 휘었다.</p><p class="muted">그림자 각 7.2°</p></div>
+    <div><h3>평평한 땅, 가까운 해</h3><p>땅은 평평하고 해가 약 4만 스타디아 위에 있다.</p><p class="muted">그림자 각 7.2°</p></div>
+  </div>
+  <aside class="notes">[6] 여기서 뒤집습니다. 땅이 평평하고 해가 가까이 있다고 해도, 해의 높이만 맞추면 두 도시의 그림자 각은 똑같이 나옵니다. 관측 두 개로는 두 세계를 구별할 수 없습니다.</aside>
+</section>
+
+<!-- 7 새 질문 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="b" data-role="새 질문" data-title="새 질문" data-plan="45">
+  <div class="center"><p class="question">두 세계를 가르려면<br>무엇을 하나 더 재야 할까?</p></div>
+  <aside class="notes">[7] 답을 바로 주지 않습니다. 도시를 하나 더 고른다면 어디가 좋을지 물어봅니다.</aside>
+</section>
+
+<!-- 8 해석 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="b" data-role="해석" data-title="세 번째 도시" data-plan="120">
+  <h2 class="t">세 번째 도시</h2>
+  <div class="prose wide">
+    <p>시에네에서 거리 \(d\)만큼 떨어진 곳의 그림자 각 \(\theta\)는 두 세계에서 다르게 자란다.</p>
+    <div class="math">$$ \text{둥근 땅: } \theta = \frac{d}{R} \qquad\qquad \text{평평한 땅: } \theta = \arctan\frac{d}{h} $$</div>
+    <p>둥근 땅에서는 거리에 비례해 곧게 늘고, 평평한 땅에서는 멀어질수록 덜 는다. 세 곳 이상에서 재면 둘이 갈린다.</p>
+  </div>
+  <aside class="notes">[8] 수식은 모양만 봅니다. 왼쪽은 직선, 오른쪽은 점점 눕는 곡선입니다. 두 점은 어떤 선으로도 이을 수 있지만, 세 점은 그렇지 않습니다.</aside>
+</section>
+
+<!-- 9 맥락 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="c" data-role="맥락" data-title="방법이 이어진 길" data-plan="60">
+  <h2 class="t">방법이 이어진 길</h2>
+  <ol class="timeline">
+    <li><span class="y">기원전 240년경</span><p>에라토스테네스의 측정</p></li>
+    <li><span class="y">연대 불확실</span><p>클레오메데스가 방법을 전함</p></li>
+    <li><span class="y">1669~1670년</span><p>피카르가 파리 북쪽의 자오선 호를 삼각측량</p></li>
+  </ol>
+  <aside class="notes">[9] 같은 생각, 곧 각과 거리의 비례가 이후 측량으로 이어졌다는 것만 짚고 넘어갑니다.</aside>
+</section>
+
+<!-- 10 회수 -->
+<section class="slide" data-sky="#ffffff" data-tone="light" data-sec="c" data-role="회수" data-title="회수" data-plan="60">
+  <div class="center"><p class="statement">관측 하나는 세계를 고르지 못한다.</p><p class="muted">에라토스테네스의 답은 “땅은 둥글고 해는 멀다”는 가정 위에 서 있다.</p></div>
+  <aside class="notes">[10] 처음 질문으로 돌아갑니다. 막대 두 개로 지구 크기를 알 수 있었나? 가정 하나를 함께 믿는다면 그렇습니다. 측정을 볼 때 그 가정을 먼저 찾자는 말로 마칩니다.</aside>
+</section>
+
+<script type="application/json" id="showme-config">{"title": "그림자 두 개로 지구 둘레를 재다", "length": 900, "clock": false, "sections": {"a": {"name": "01 관측", "short": "관측", "color": "var(--ink)", "budget": 360}, "b": {"name": "02 반례", "short": "반례", "color": "var(--ink)", "budget": 300}, "c": {"name": "03 정리", "short": "정리", "color": "var(--ink)", "budget": 150}}}</script>
+<script src="engine/show-me.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>
