@@ -45,6 +45,7 @@
     const nums = [...new Set(els.flatMap(e => [e.dataset.step, e.dataset.at]).filter(v => v != null && v !== '').map(Number))].sort((a, b) => a - b);
     s.dataset.steps = nums.length;
     nums.forEach(n => { const p = document.createElement('i'); p.className = 'step-proxy'; p.dataset.frag = 's' + n; p.dataset.n = n; s.appendChild(p); });
+    ShowMe.scene(s, { leave: () => sync(s) });
   }
 
   const track = (el, a) => { (el._anims = el._anims || []).push(a); return a; };
@@ -126,14 +127,16 @@
   }
 
   // 대리 요소의 sm-shown → .on(보임) .now(지금 단계)
-  function sync(s, animate) {
+  function sync(s, mode = 'instant') {
     if (!s || !s.dataset.steps) return;
-    const now = Math.max(0, ...[...s.querySelectorAll('.step-proxy.sm-shown')].map(p => +p.dataset.n)), go = animate && now === (s._now || 0) + 1 && !reduce.matches;
+    const now = Math.max(0, ...[...s.querySelectorAll('.step-proxy.sm-shown')].map(p => +p.dataset.n));
+    const go = mode === 'step' && now === (s._now || 0) + 1 && !reduce.matches;
+    s.classList.toggle('builds-instant', !go);
     s.dataset.now = s._now = now;
     stepsOf(s).forEach(e => {
       const n = num(e, 'step', 0), was = e.classList.contains('on');
+      if (!go) stop(e);
       e.classList.toggle('on', n <= now); e.classList.toggle('now', n === now || num(e, 'at', -1) === now);
-      if (was && n > now) stop(e);
       if (go && !was && n === now) play(e);
       if (e.dataset.motion === 'move') place(e, now, go && num(e, 'at', -1) === now);
     });
@@ -141,11 +144,19 @@
   }
 
   const active = () => document.querySelector('.slide.active');
+  let fragmentMode = 'step';
+  const revealAll = ShowMe.revealAll;
+  ShowMe.revealAll = () => {
+    const previous = fragmentMode;
+    fragmentMode = 'instant';
+    try { return revealAll(); } finally { fragmentMode = previous; }
+  };
+
   function start() {
     ShowMe.slides.forEach(prepare);
-    document.addEventListener('showme:frag', () => sync(active(), true));
-    document.addEventListener('showme:change', e => { stepsOf(e.detail.el).forEach(stop); sync(e.detail.el, false); });
-    ShowMe.slides.forEach(s => sync(s, false));
+    document.addEventListener('showme:frag', () => sync(active(), fragmentMode));
+    document.addEventListener('showme:change', e => sync(e.detail.el));
+    ShowMe.slides.forEach(s => sync(s));
   }
   // scenes.js의 define이 먼저 오도록, 문서 해석이 끝난 뒤 준비한다.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
@@ -155,5 +166,5 @@
     if (!e.target.closest('a, button, input, [data-zoom], [data-goto], [data-audio], .player, .tabs, .scroller, .notes')) ShowMe.next();
   });
 
-  window.ShowMeBuilds = { version: 1, MOTIONS, DUR, EASE, define: (name, m) => { custom[name] = m; }, sync: s => sync(s || active(), false) };
+  window.ShowMeBuilds = { version: 1, MOTIONS, DUR, EASE, define: (name, m) => { custom[name] = m; }, sync: s => sync(s || active()) };
 })();

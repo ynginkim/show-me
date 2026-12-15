@@ -7,6 +7,8 @@
 .slide svg [data-step] { transition: none; }
 .slide svg [data-step]:not(.on) { opacity: 0; transform: none; }
 svg.diagram :is(line, path, circle, rect, polyline, polygon, ellipse, text) { transition: stroke .35s ease, fill .35s ease; }
+.slide.builds-instant :is([data-step], [data-at]),
+.slide.builds-instant svg.diagram :is([data-step], [data-at]) * { transition: none; }
 svg.diagram .draw { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
 svg.diagram [data-motion="orbit"] { opacity: 0; }
 svg.diagram .fx { pointer-events: none; }
