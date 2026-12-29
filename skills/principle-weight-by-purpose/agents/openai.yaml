@@ -1,0 +1,6 @@
+interface:
+  display_name: "principle-weight-by-purpose"
+  short_description: "청중이 이해할 내용에 맞춰 주장과 자료의 비중을 정하는 판단 기준"
+  default_prompt: "$principle-weight-by-purpose를 이 발표의 자료 선정과 강조에 적용해 주세요."
+policy:
+  allow_implicit_invocation: false

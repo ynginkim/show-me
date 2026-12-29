@@ -2,7 +2,7 @@
   "schema_version": 1,
   "language": "ko",
   "entry_policy": {
-    "show-me-mode": true
+    "pt-mode": true
   },
   "adapters": [
     {
@@ -11,6 +11,7 @@
         "plan-talk",
         "prepare-media",
         "build-deck",
+        "export-canvas",
         "check-deck",
         "link-lightplay"
       ]
@@ -61,6 +62,13 @@
     }
   ],
   "command_snapshots": [
+    {
+      "reference": "skills/export-canvas/SKILL.md",
+      "snapshot": "docs/command-snapshot.md",
+      "commands": [
+        "python3 \"$D/canvas_map.py\" \"$PLAIN\" --shots \"$SHOTS\" --config \"$CONFIG\" -o \"$Q/map.html\""
+      ]
+    },
     {
       "reference": "skills/resolve-show-me-tools/SKILL.md",
       "snapshot": "docs/command-snapshot.md",

@@ -1,0 +1,6 @@
+interface:
+  display_name: "export-canvas"
+  short_description: "검사를 마친 HTML 발표와 촬영본으로 캔버스 목차가 있는 새 파일을 만듭니다"
+  default_prompt: "$export-canvas를 사용해 이 덱과 같은 판본의 전 장 촬영본으로 캔버스 목차가 들어간 새 HTML을 만들어 주세요."
+policy:
+  allow_implicit_invocation: false

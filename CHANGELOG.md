@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- 기존 프로젝트의 `show-me-mode` 교체 절차를 README에 추가했다. CI에서 이전 설치본을 업데이트하고 양쪽 스킬 경로와 잠금 파일을 검사한다.
+
+- `pt-mode`에서 장별 개요와 독립 원고의 경로를 나눴다. `outline-talk`는 전체와 구간의 목적, 저자의 논리와 사례의 역할을 따로 정한다. `review-talk`는 원고가 없어도 목차와 화면의 의미를 대조한다.
+
+- 지도 내보내기를 `export-canvas`로 분리하고 세 제작 절차에 입력 검사와 완성본 검사를 연결했다. 설정만 고치면 같은 판본의 입력을 재사용한다. 전 장 검사 실패와 깨진 미디어, 발표 설정 불일치는 내보내기 전에 알린다.
+
+- `pt-mode`에 관점부터 세우는 `develop-argument`를 추가했다. 전면 재기획과 부분 수정을 구별하고 독립 원고에서 출발한다. `review-talk`로 실제 전달과 최초 의도를 대조하고 `talk_basis.py`로 제작 전후의 기준 변경을 확인한다.
+- 발화 문단이 한 줄로 합쳐져 ID가 사라진 경우도 `check_notes.py --script`에서 감지한다.
+
+- HTML 덱에 선택형 캔버스 목차를 추가했다. 전 장 촬영본에서 축소판을 만들고 기존 덱에 파트와 전환 지점을 지정한 별도 HTML을 내보낸다.
+
+- 강의·발표의 진입점을 `show-me-mode`에서 `pt-mode`로 변경했다. 기존 HTML 엔진과 덱은 유지한다.
+- Slidev가 준비된 작업공간에서는 Markdown 정본과 루트 CLI로 발표를 만들고 수정할 수 있다. HTML 검사기는 장이 없는 입력을 거부한다.
+- 대본 우선 기획, 고정 문단 ID와 리허설 기록, 두 형식의 노트 대조 도구를 추가했다.
+
 - 학술 모드에 단계 쌓기와 움직임을 더했다(사용자: "시각적인 자료는 단순하게, 색깔도 제한적으로, 개념만 충실하게, 애니메이션으로 흐름을 읽기 쉽게").
   - 템플릿: `assets/template-academic/builds.js`·`builds.css`. `data-step="N"`으로 한 걸음씩 쌓고(→·Space·클릭 앞으로, ← 뒤로), `class="f"`는 지금 단계일 때만 빨강, `data-past="dim"`, 노트 `data-note`. 엔진은 0.2.0 그대로이고 장마다 보이지 않는 `data-frag` 대리 요소로 엔진의 차례 나타나기를 쓴다.
   - 움직임 낱말(`data-motion`, 기하 원형만): draw, extend, sweep, fall(빛 알갱이와 물결), radiate, grow, pop, orbit, move(`data-to`·`data-at`). 시간은 `data-delay`·`data-dur`·`data-ease`(out·io·lin·pop 토큰). 앞으로 한 단계일 때만 재생하고, 뒤로·다시 들어오기·revealAll(인쇄·촬영)·동작 줄이기에서는 최종 상태.

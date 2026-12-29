@@ -243,6 +243,13 @@ def main():
             check('builds.js in Chrome: steps forward/back, re-entry, revealAll, move, custom motion, reduced motion',
                   r.returncode == 0 and 'all passed' in r.stdout, r.stdout[-1500:] + r.stderr[-500:])
 
+            if pf['caps']['pillow']:
+                r = run('node', ROOT / 'scripts/test_canvas.mjs', PY, pf['caps']['playwright_core'])
+                check('canvas: offline thumbnails, routes, fragments, quick input, validation and source preservation',
+                      r.returncode == 0 and 'canvas passed' in r.stdout, r.stdout[-800:] + r.stderr[-800:])
+            else:
+                print('SKIP canvas test: Pillow unavailable')
+
         # 2. static faults
         clean = copy_sample(tmp, 'clean')
         r = run(PY, D / 'check_deck.py', clean, '--no-shoot')
@@ -259,6 +266,63 @@ def main():
             r = run(PY, D / 'check_deck.py', d, '--no-shoot')
             rep = json.loads((d / 'qa/deck/report.json').read_text())
             check(f'static fault detected: {name}', r.returncode == 1 and any(msg in x for x in rep['fails']), rep['fails'])
+
+        # The same page may have several stable paragraph IDs. Gaps are intentional.
+        f = tmp / 'notes.html'
+        f.write_text('<section class="slide"><aside class="notes"><p>[3] 원문</p><p>[7] 예시</p></aside></section>')
+        notes = D / 'check_notes.py'
+        base = tmp / 'notes.json'
+        script = tmp / 'script.txt'
+        script.write_text('[3] 원문\n[7] 예시')
+        r = run(PY, notes, f, '--require-all', '--script', script, '--out', base)
+        check('numbered paragraphs can share a slide', r.returncode == 0 and json.loads(base.read_text())['pages'][0]['ids'] == [3, 7])
+        f.write_text(f.read_text().replace('예시', '교정'))
+        r = run(PY, notes, f, '--baseline', base)
+        check('notes-only edit reported', r.returncode == 0 and json.loads(r.stdout)['changed_slides'] == [1])
+        check('mismatched script rejected', run(PY, notes, f, '--script', script).returncode == 1)
+        f.write_text(f.read_text().replace('[7]', '[3]'))
+        check('duplicate IDs rejected', run(PY, notes, f).returncode == 1)
+        f.write_text('<section class="slide"><aside class="notes">[3]</aside></section>')
+        check('ID without speech rejected', run(PY, notes, f, '--require-all').returncode == 1)
+        f.write_text('<section class="slide"><aside class="notes">[7] 예시</aside></section>')
+        check('missing baseline ID rejected', run(PY, notes, f, '--baseline', base).returncode == 1)
+        f.write_text('<div id="app"></div>')
+        check('a built app is not a show-me slide', run(PY, D / 'check_deck.py', f, '--no-shoot').returncode == 1)
+        check('zero slides are not a valid note audit', run(PY, notes, f).returncode == 1)
+
+        # A correct number matters here. Preserve the independent inputs even if notes and
+        # the working draft are changed together and therefore still match one another.
+        intent, speech, record = tmp / 'intent.md', tmp / 'script.md', tmp / 'basis.json'
+        intent.write_text('독자가 두 지점의 대기 시간 차이를 분 단위로 답할 수 있어야 한다.')
+        speech.write_text('[11] 동문은 8분, 서문은 5분입니다.\n[20] 차이는 3분입니다.')
+        basis = D / 'talk_basis.py'
+        inputs = (intent, speech, record)
+        check('no retrospective record on verify', run(PY, basis, 'verify', *inputs).returncode == 2
+              and not record.exists())
+        saved = run(PY, basis, 'record', *inputs)
+        check('record independent inputs before production', saved.returncode == 0
+              and json.loads(record.read_text())['paragraph_ids'] == [11, 20]
+              and '동문' not in record.read_text(), saved.stderr)
+        before = [p.read_bytes() for p in inputs]
+        f.write_text('<section class="slide"><h2>차이 8분</h2><aside class="notes">'
+                     + speech.read_text() + '</aside></section>')
+        f.write_text(f.read_text().replace('차이 8분', '차이 3분'))
+        check('visual correction preserves intent and speech', run(PY, basis, 'verify', *inputs).returncode == 0
+              and run(PY, notes, f, '--script', speech).returncode == 0 and [p.read_bytes() for p in inputs] == before)
+        f.write_text(f.read_text().replace('\n[20]', ' [20]'))
+        check('merged paragraph boundary rejected even with identical words',
+              run(PY, notes, f, '--script', speech).returncode == 1)
+        f.write_text(f.read_text().replace(' [20]', '\n[20]').replace('3분', '4분'))
+        speech.write_text(speech.read_text().replace('3분', '4분'))
+        check('synchronized rewrite fails the prior speech check', run(PY, notes, f, '--script', speech).returncode == 0
+              and run(PY, basis, 'verify', *inputs).returncode == 1)
+        speech.write_bytes(before[1])
+        intent.write_text('동문에서 기다리는 시간만 말할 수 있다.')
+        check('intent drift detected and prior record never replaced', run(PY, basis, 'verify', *inputs).returncode == 1
+              and run(PY, basis, 'record', *inputs).returncode == 2 and record.read_bytes() == before[2])
+        speech.write_text('[11] 동문\n[11] 서문')
+        check('duplicate paragraph IDs rejected before production',
+              run(PY, basis, 'record', intent, speech, tmp / 'invalid.json').returncode == 2)
 
         # 3. browser fault
         if browser:

@@ -1,0 +1,6 @@
+interface:
+  display_name: "outline-talk"
+  short_description: "자료의 역할을 구분하고 발표의 구간과 장별 핵심 설명을 설계합니다"
+  default_prompt: "$outline-talk로 발표 목적에 맞춰 장별 요지와 화면에 남길 근거를 개조식으로 정리해 주세요."
+policy:
+  allow_implicit_invocation: false

@@ -39,6 +39,7 @@ class DeckParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.slides, self.refs, self.config_text, self._in_cfg, self.players = [], [], None, False, []
         self.style, self.text, self._notes, self._skip = None, [], 0, 0
+        self.notes = []
         self._open, self._depth = False, 0  # inside a <section class="slide">; nested <section> depth
         self._stack = []  # open elements inside the slide: (tag, step or None, in svg.diagram)
 
@@ -49,6 +50,7 @@ class DeckParser(HTMLParser):
             self.style = a.get('data-style')
         if tag == 'section' and 'slide' in cls:
             self.slides.append({k[5:]: v for k, v in a.items() if k.startswith('data-')})
+            self.notes.append('')
             self.text.append({'chars': 0, 'notes': False, 'source': False, 'evidence': 'evidence' in cls, 'ui': set(), 'emoji': 0,
                               'steps': [], 'nested': [], 'motions': set(), 'shapes': 0})
             self._open, self._depth, self._stack = True, 0, []
@@ -59,7 +61,10 @@ class DeckParser(HTMLParser):
         if self._open and self._notes and tag == 'aside':
             self._notes += 1
         elif self._open and tag == 'aside' and 'notes' in cls:
-            self._notes, self.text[-1]['notes'] = 1, True
+            self._notes = 1
+            self.notes[-1] += '\n'
+        if self._open and self._notes and tag in ('p', 'br', 'li', 'div'):
+            self.notes[-1] += '\n'
         if self._open and not self._notes:
             t = self.text[-1]
             dia = (tag == 'svg' and 'diagram' in cls) or bool(self._stack and self._stack[-1][2])
@@ -116,7 +121,11 @@ class DeckParser(HTMLParser):
     def handle_data(self, data):
         if self._in_cfg:
             self.config_text += data
-        elif self._open and not self._skip and not self._notes:
+        elif self._open and self._notes and not self._skip:
+            self.notes[-1] += data
+            if re.sub(r'\[\d+\]', '', data).strip():
+                self.text[-1]['notes'] = True
+        elif self._open and not self._skip:
             self.text[-1]['chars'] += len(re.sub(r'\s+', '', data))
             self.text[-1]['emoji'] += len(EMOJI.findall(data))
 
@@ -229,6 +238,18 @@ def sheet(files, labels, out: Path, cols=4, w=480):
     return str(out)
 
 
+def broken_media(records):
+    """Read shoot.mjs media failures for both deck checks and canvas export."""
+    broken = []
+    for slide in records:
+        if slide.get('brokenImg'):
+            broken.append((slide['n'], slide['brokenImg']))
+        videos = [v['src'] for v in slide.get('vids', []) if v['err'] or v['ready'] == 0]
+        if videos:
+            broken.append((slide['n'], videos))
+    return broken
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('target'); ap.add_argument('--out'); ap.add_argument('--pw'); ap.add_argument('--baseline'); ap.add_argument('--actions')
@@ -242,11 +263,13 @@ def main():
     sl = index.parent
     proj = sl.parent if sl.name == 'slides' else sl
     out = Path(a.out).resolve() if a.out else proj / 'qa' / 'deck'
-    out.mkdir(parents=True, exist_ok=True)
     fails, warns = [], []
 
     # ── static ──
     P = DeckParser(); P.feed(index.read_text())
+    if not P.slides:
+        sys.exit('show-me 장이 0개입니다. Slidev는 slides.md 원본과 Slidev CLI로 검사하세요.')
+    out.mkdir(parents=True, exist_ok=True)
     try:
         cfg = json.loads(P.config_text) if P.config_text is not None else {}
         if P.config_text is None:
@@ -351,8 +374,7 @@ def main():
             shoot = json.loads((out / 'shots' / 'shoot.json').read_text())
             if shoot['errors']:
                 fails.append(f"페이지·콘솔 오류 {len(shoot['errors'])}개")
-            broken = [(s['n'], s['brokenImg']) for s in shoot['slides'] if s['brokenImg']] + \
-                     [(s['n'], [v['src'] for v in s['vids'] if v['err'] or v['ready'] == 0]) for s in shoot['slides'] if any(v['err'] or v['ready'] == 0 for v in s['vids'])]
+            broken = broken_media(shoot['slides'])
             if broken:
                 fails.append(f'깨진 이미지·영상 {broken}')
             if shoot['timer'] is not None and not (shoot['timer'] or {}).get('visible'):

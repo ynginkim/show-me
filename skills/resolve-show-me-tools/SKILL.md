@@ -10,6 +10,10 @@ disable-model-invocation: true
 
 이 폴더가 실행 자원을 한 벌 소유한다. 스크립트는 `scripts/`, 엔진과 새 덱 템플릿은 `assets/engine/`, `assets/template/`(기본), `assets/template-academic/`(학술)이다. `new_deck.py`·`check_deck.py`가 `scripts/../assets`에서 엔진을 찾으므로 두 폴더의 상대 배치를 바꾸지 않는다. 라이선스는 저장소의 MIT다.
 
+## 형식별 도구
+
+기존 `slides.md` 또는 Slidev 선택 시 Read `references/slidev.md`. 공통 검사 `scripts/check_notes.py`는 HTML은 Python으로, Slidev는 `scripts/slidev_notes.mjs`와 해당 작업공간의 parser로 읽는다. CLI를 설치하지 않은 환경에서는 HTML 작업만으로 충분하다. 아래의 새 덱과 엔진 관련 명령은 show-me HTML 전용이다.
+
 ## D
 
 - **D**: 이 SKILL.md를 연 실제 경로의 폴더 안 `scripts`의 절대 경로다. `test -f "$D/check_deck.py"`로 확인한다.
@@ -65,13 +69,15 @@ CSS, JS, KaTeX, 그림, 영상, 글꼴을 data URL로 넣은 HTML 한 파일을 
 
 | 명령 | 하는 일 | 쓰는 leaf |
 | --- | --- | --- |
-| `python3 $D/preflight.py [--install]` | 환경 점검, 승인 뒤 playwright-core 설치 | 모든 playbook 1단계 |
-| `python3 $D/new_deck.py <프로젝트> [--title] [--style show-me\|academic] [--no-math] [--no-fonts] [--update-engine]` | 새 덱(기본·학술), 엔진 갱신 | create-deck, revise-deck |
+| `python3 $D/preflight.py [--install]` | 환경 점검, 승인 뒤 playwright-core 설치 | HTML 제작·검사 전 |
+| `python3 $D/new_deck.py <프로젝트> [--title] [--style show-me\|academic] [--no-math] [--no-fonts] [--update-engine]` | 새 덱(기본·학술), 엔진 갱신 | create-deck, develop-argument, revise-deck |
+| `python3 $D/talk_basis.py record\|verify <의도> <원고> <기록>` | 제작 전 의도·발화 판본 기록과 대조 | check-deck |
 | `python3 $D/prep_media.py video\|image\|thumbs\|poster\|list …` | 원자료 변환과 출처 기록 | prepare-media |
 | `python3 $D/import_lightplay.py <Lightplay 프로젝트> <덱 프로젝트> [--dry-run]` | Lightplay 납품 영상·포스터·자막·장면 시각 가져오기 | link-lightplay |
 | `python3 $D/check_deck.py <프로젝트> [--baseline <shots>] [--actions <json>] [--frags] [--only 3,5] [--no-shoot]` | 정적 검사, 촬영, 시트, 비교, 보고서 | check-deck |
 | `node $D/shoot.mjs --deck <index.html> --out <폴더> [--frags] [--steps]` | 촬영만(check_deck이 부른다. 학술 덱은 `--steps`로 단계마다) | check-deck |
-| `python3 $D/bundle_deck.py <프로젝트> -o <out.html> [--font] [--no-subset] [--katex-fonts core\|all]` | HTML 한 파일로 묶기 | build-deck, check-deck |
+| `python3 $D/bundle_deck.py <프로젝트> -o <out.html> [--font] [--no-subset] [--katex-fonts core\|all]` | HTML 한 파일로 묶기 | build-deck, export-canvas |
+| `python3 $D/canvas_map.py <단일 HTML> --shots <촬영 폴더> [--config <설정 JSON>] -o <새 HTML>` | Pillow로 축소판을 만들고 `assets/canvas/`의 동작과 함께 포함 | export-canvas |
 | `python3 $D/compare_shots.py <기준> <대상> --out <폴더>` | 촬영본 비교만(check_deck이 부른다) | check-deck |
 
 ## 자료 위치

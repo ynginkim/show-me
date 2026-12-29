@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Read ../resolve-show-me-tools/SKILL.md
 
+Slidev를 선택했다면 Read `../resolve-show-me-tools/references/slidev.md`. 이 문서의 HTML 전용 파일 경로와 명령은 건너뛰고 해당 단계의 공통 기준만 적용한다.
+
 입력은 `talk.md`의 실물 목록, 원자료 경로, 덱 프로젝트다. 결과는 `slides/media/`의 변환본, `media.json` 항목, 변환하지 못한 자료와 이유다. 원자료는 읽기만 하고 옮기거나 지우지 않는다. 직접 불러도 이 제약은 같다.
 
 ## 변환

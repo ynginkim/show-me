@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Read ../resolve-show-me-tools/SKILL.md
 
+Slidev를 선택했다면 Read `../resolve-show-me-tools/references/slidev.md`. 이 문서의 HTML 전용 파일 경로와 명령은 건너뛰고 해당 단계의 공통 기준만 적용한다.
+
 입력은 Lightplay 프로젝트 경로와 덱 프로젝트다. 결과는 영상이 이미 말한 것의 요약, `slides/media/`로 가져온 파일과 `media.json` 출처, 장(chapter) 시각, 경고다. Lightplay 프로젝트는 읽기만 한다. Lightplay의 mode(showreel-mode)를 이 흐름 안에서 부르지 않는다. 영상 자체를 고쳐야 하면 사용자에게 Lightplay로 따로 고치도록 안내하고, 다시 렌더된 뒤 이 skill로 다시 가져온다.
 
 파일 계약은 `references/lightplay-contract.md`에 있다. 읽기 전에 그 파일을 Read로 연다.
