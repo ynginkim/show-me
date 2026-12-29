@@ -69,13 +69,15 @@ CSS, JS, KaTeX, 그림, 영상, 글꼴을 data URL로 넣은 HTML 한 파일을 
 
 | 명령 | 하는 일 | 쓰는 leaf |
 | --- | --- | --- |
-| `python3 $D/preflight.py [--install]` | 환경 점검, 승인 뒤 playwright-core 설치 | 모든 playbook 1단계 |
-| `python3 $D/new_deck.py <프로젝트> [--title] [--style show-me\|academic] [--no-math] [--no-fonts] [--update-engine]` | 새 덱(기본·학술), 엔진 갱신 | create-deck, revise-deck |
+| `python3 $D/preflight.py [--install]` | 환경 점검, 승인 뒤 playwright-core 설치 | HTML 제작·검사 전 |
+| `python3 $D/new_deck.py <프로젝트> [--title] [--style show-me\|academic] [--no-math] [--no-fonts] [--update-engine]` | 새 덱(기본·학술), 엔진 갱신 | create-deck, develop-argument, revise-deck |
+| `python3 $D/talk_basis.py record\|verify <의도> <원고> <기록>` | 제작 전 의도·발화 판본 기록과 대조 | check-deck |
 | `python3 $D/prep_media.py video\|image\|thumbs\|poster\|list …` | 원자료 변환과 출처 기록 | prepare-media |
 | `python3 $D/import_lightplay.py <Lightplay 프로젝트> <덱 프로젝트> [--dry-run]` | Lightplay 납품 영상·포스터·자막·장면 시각 가져오기 | link-lightplay |
 | `python3 $D/check_deck.py <프로젝트> [--baseline <shots>] [--actions <json>] [--frags] [--only 3,5] [--no-shoot]` | 정적 검사, 촬영, 시트, 비교, 보고서 | check-deck |
 | `node $D/shoot.mjs --deck <index.html> --out <폴더> [--frags] [--steps]` | 촬영만(check_deck이 부른다. 학술 덱은 `--steps`로 단계마다) | check-deck |
-| `python3 $D/bundle_deck.py <프로젝트> -o <out.html> [--font] [--no-subset] [--katex-fonts core\|all]` | HTML 한 파일로 묶기 | build-deck, check-deck |
+| `python3 $D/bundle_deck.py <프로젝트> -o <out.html> [--font] [--no-subset] [--katex-fonts core\|all]` | HTML 한 파일로 묶기 | build-deck, export-canvas |
+| `python3 $D/canvas_map.py <단일 HTML> --shots <촬영 폴더> [--config <설정 JSON>] -o <새 HTML>` | Pillow로 축소판을 만들고 `assets/canvas/`의 동작과 함께 포함 | export-canvas |
 | `python3 $D/compare_shots.py <기준> <대상> --out <폴더>` | 촬영본 비교만(check_deck이 부른다) | check-deck |
 
 ## 자료 위치

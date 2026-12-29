@@ -238,6 +238,18 @@ def sheet(files, labels, out: Path, cols=4, w=480):
     return str(out)
 
 
+def broken_media(records):
+    """Read shoot.mjs media failures for both deck checks and canvas export."""
+    broken = []
+    for slide in records:
+        if slide.get('brokenImg'):
+            broken.append((slide['n'], slide['brokenImg']))
+        videos = [v['src'] for v in slide.get('vids', []) if v['err'] or v['ready'] == 0]
+        if videos:
+            broken.append((slide['n'], videos))
+    return broken
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('target'); ap.add_argument('--out'); ap.add_argument('--pw'); ap.add_argument('--baseline'); ap.add_argument('--actions')
@@ -362,8 +374,7 @@ def main():
             shoot = json.loads((out / 'shots' / 'shoot.json').read_text())
             if shoot['errors']:
                 fails.append(f"페이지·콘솔 오류 {len(shoot['errors'])}개")
-            broken = [(s['n'], s['brokenImg']) for s in shoot['slides'] if s['brokenImg']] + \
-                     [(s['n'], [v['src'] for v in s['vids'] if v['err'] or v['ready'] == 0]) for s in shoot['slides'] if any(v['err'] or v['ready'] == 0 for v in s['vids'])]
+            broken = broken_media(shoot['slides'])
             if broken:
                 fails.append(f'깨진 이미지·영상 {broken}')
             if shoot['timer'] is not None and not (shoot['timer'] or {}).get('visible'):

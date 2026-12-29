@@ -1,0 +1,87 @@
+/* Optional show-me canvas. The deck sets --sans, --mark or --accent. */
+#sm-canvas {
+  --ink-map: #222322; --sub-map: #555957; --key-map: var(--mark, var(--accent, #00704a));
+  position: fixed; inset: 0; z-index: 85; display: grid;
+  grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto;
+  isolation: isolate; overflow: hidden; color: var(--ink-map); background: #f6f6f3;
+  font: 500 clamp(14px,1.2vw,24px)/1.3 var(--sans); letter-spacing: -.025em;
+  user-select: none; text-align: left; font-variant-numeric: tabular-nums;
+}
+#sm-canvas[hidden] { display: none }
+#sm-canvas button {
+  margin: 0; border: 0; padding: 0; background: transparent; color: inherit;
+  font: inherit; letter-spacing: inherit; cursor: pointer; text-align: inherit;
+}
+#sm-canvas button:focus-visible { outline: 3px solid var(--key-map); outline-offset: 3px }
+#sm-canvas .cm-bar {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 1.4em;
+  padding: .65em 2.8vw; background: #fff; white-space: nowrap;
+}
+#sm-canvas .cm-bar:first-child { border-bottom: 1px solid #dededa }
+#sm-canvas .cm-bar:last-child { border-top: 1px solid #dededa; font-size: .92em }
+#sm-canvas .cm-bar button { font-weight: 650; min-height: 2em }
+#sm-canvas .cm-bar button:hover, #sm-canvas .cm-bar .cm-home { color: var(--key-map) }
+#sm-canvas .cm-bar .cm-enter { color: #fff; background: #242522; padding: .4em .9em; border-radius: .35em }
+#sm-canvas .cm-bar .cm-enter:hover { background: var(--key-map) }
+#sm-canvas .cm-title, #sm-canvas .cm-info { flex: 1; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+#sm-canvas .cm-title { font-weight: 740; font-size: 1.28em; letter-spacing: -.045em }
+#sm-canvas .cm-info, #sm-canvas .cm-hint { color: var(--sub-map) }
+#sm-canvas .cm-controls { display: flex; gap: .2em; align-items: center }
+#sm-canvas .cm-controls button { min-width: 2.25em; text-align: center; font-size: 1.1em }
+#sm-canvas .cm-board {
+  position: relative; overflow: hidden; touch-action: none; cursor: grab;
+  background-image: radial-gradient(#dcdcd6 .8px, transparent 1px); background-size: 18px 18px;
+}
+#sm-canvas .cm-world { position: absolute; inset: 0; transform-origin: 0 0 }
+#sm-canvas .cm-region {
+  position: absolute; background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 2px #d6d7d4;
+}
+#sm-canvas .cm-region.cm-side { box-shadow: none; outline: 3px dashed #a6a8a4; outline-offset: -3px }
+#sm-canvas .cm-region.cm-selected { box-shadow: inset 0 0 0 5px var(--key-map); outline: none }
+#sm-canvas .cm-head {
+  position: absolute; top: 24px; left: 34px; right: 34px; display: flex;
+  align-items: center; gap: 22px; font-size: 42px; font-weight: 760; line-height: 1.12;
+}
+#sm-canvas .cm-no { font-size: .86em; font-weight: 760; color: var(--key-map) }
+#sm-canvas .cm-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.04em }
+#sm-canvas .cm-range { color: var(--sub-map); font-size: 28px; font-weight: 520 }
+#sm-canvas .cm-group { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; border-radius: 18px }
+#sm-canvas .cm-region:not(.cm-selected) .cm-group:hover { box-shadow: inset 0 0 0 3px var(--sub-map) }
+#sm-canvas .cm-thumb { position: absolute; box-shadow: 0 0 0 1.6px #d6d7d3 }
+#sm-canvas .cm-thumb img { display: block; width: 100%; height: 100%; pointer-events: none }
+#sm-canvas .cm-thumb.cm-selected { box-shadow: 0 0 0 3px var(--key-map) }
+#sm-canvas .cm-thumb:not(.cm-selected):not(:disabled):hover { box-shadow: 0 0 0 2px var(--sub-map) }
+#sm-canvas .cm-label {
+  display: none; position: absolute; top: 100%; left: 0; width: 100%; margin-top: .32em;
+  line-height: 1.18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#sm-canvas .cm-label b { color: var(--key-map); margin-right: .45em }
+#sm-canvas .cm-arrow { position: absolute; display: grid; place-items: center; color: var(--key-map); font: 62px/1 system-ui }
+#sm-canvas[data-view="part"] .cm-group, #sm-canvas[data-view="part"] .cm-arrow { display: none }
+#sm-canvas[data-view="part"] .cm-label { display: block }
+#sm-canvas[data-view="part"] .cm-head { visibility: hidden }
+#sm-canvas[data-view="part"] .cm-region { background: none; box-shadow: none; outline: none }
+#sm-canvas[data-view="part"] .cm-region[inert] { opacity: 0 }
+#sm-canvas .cm-region { transition: opacity .25s }
+#sm-canvas:focus { outline: none }
+@media (prefers-reduced-motion: reduce) { #sm-canvas .cm-region { transition: none } }
+#sm-canvas[data-view="landing"] .cm-bar { visibility: hidden }
+#sm-canvas[data-view="landing"] .cm-head, #sm-canvas[data-view="landing"] .cm-arrow { opacity: 0 }
+#sm-canvas[data-view="landing"] .cm-board { overflow: visible; background: none; pointer-events: none }
+#sm-canvas[data-view="landing"] .cm-thumb { box-shadow: none }
+#sm-canvas[data-view="landing"] .cm-region { box-shadow: none; outline: none; background: none }
+#sm-canvas .cm-board.cm-drag, #sm-canvas .cm-drag * { cursor: grabbing }
+@media (max-width: 740px), (max-height: 470px) {
+  #sm-canvas .cm-bar { gap: .75em; padding: .4em 2vw }
+  #sm-canvas .cm-hint { display: none }
+  #sm-canvas .cm-title { font-size: 1em }
+}
+@media (max-width: 440px) {
+  #sm-canvas .cm-controls button { min-width: 1.5em }
+  #sm-canvas .cm-controls { gap: 0 }
+  #sm-canvas .cm-bar { gap: .5em }
+  #sm-canvas .cm-bar:last-child { white-space: normal; font-size: 13px }
+  #sm-canvas .cm-info { max-height: 3.9em }
+  #sm-canvas .cm-enter { flex: none }
+}
+@media print { #sm-canvas { display: none } }

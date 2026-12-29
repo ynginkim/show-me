@@ -21,14 +21,14 @@ Claude Code와 Codex에서 쓰는 강의·발표 자료 하네스.
 
 ## 무엇을 만드는가
 
-하나의 진입점 `pt-mode`가 새 제작과 수정을 구분한다. 새 시연과 학술 덱은 show-me HTML을 기본으로 쓴다. 기존 Slidev 강의, 별도 발표자 창이나 PDF 배포가 필요한 발표는 [Slidev 작업 절차](skills/resolve-show-me-tools/references/slidev.md)를 따른다. 두 형식 사이의 자동 변환은 제공하지 않는다. 한 발표에서 수정할 원본은 하나다.
+하나의 진입점 `pt-mode`가 관점부터 세우기, 일반 제작, 부분 수정을 구분한다. 새 시연과 학술 덱은 show-me HTML을 기본으로 쓴다. 기존 Slidev 강의, 별도 발표자 창이나 PDF 배포가 필요한 발표는 [Slidev 작업 절차](skills/resolve-show-me-tools/references/slidev.md)를 따른다. 두 형식 사이의 자동 변환은 제공하지 않는다. 한 발표에서 수정할 원본은 하나다.
 
 아래 기능은 show-me HTML용이다.
 
 - **실물이 도는 슬라이드.** 휴대폰 녹화는 장(chapter)으로 나눠 필요한 곳만 틀고, 긴 문서 캡처는 줄이지 않고 스크롤하고, 실제 페이지는 LIVE 링크로 연다.
 - **시간을 지키는 덱.** 구간마다 시간 예산을 정한다. 발표 중 T를 누르면 구간 타이머가 켜지고, 예산에 가까워지면 주황, 넘기면 빨강으로 알려 준다. Shift+T는 0으로 되돌리고, B는 화면을 잠시 끈다.
 - **말한 다음에 보여 주는 장.** 한 장 안의 요소를 →로 하나씩 꺼내고(예: 내가 한 말 → 그래서 나온 화면), 녹음 한 줄을 버튼으로 그 자리에서 들려준다.
-- **학술 강의 모드.** 수업·세미나·논문 발표는 흰 바탕에 검은 산세리프 글, 빨강 강조 하나만 쓰는 `academic` 스타일로 만든다. 목차 대신 질문에서 반례와 새 질문을 거쳐 답으로 돌아오는 논증 흐름으로 짜고, 장마다 역할과 발표자 노트를 붙이며, 수식은 KaTeX로 그린다. 도식은 →를 누를 때마다 한 걸음씩 쌓이고, 햇빛이 내려오거나 호가 도는 것처럼 흐름이 있는 관계는 짧은 움직임으로 보인다. 빨강은 지금 보는 것 하나만 따라간다. 인터넷 없이 열리는 HTML 한 파일로도 묶을 수 있다(`bundle_deck.py`).
+- **학술 강의 모드.** 수업·세미나·논문 발표는 흰 바탕에 검은 산세리프 글, 빨강 강조 하나만 쓰는 `academic` 스타일로 만든다. 발표의 목적에 따라 논증, 비교, 문헌 리뷰의 순서를 고르고, 장마다 역할과 발표자 노트를 붙이며, 수식은 KaTeX로 그린다. 도식은 →를 누를 때마다 한 걸음씩 쌓이고, 햇빛이 내려오거나 호가 도는 것처럼 흐름이 있는 관계는 짧은 움직임으로 보인다. 빨강은 지금 보는 것 하나만 따라간다. 인터넷 없이 열리는 HTML 한 파일로도 묶을 수 있다(`bundle_deck.py`).
 - **다시 고칠 수 있는 폴더.** 발표에 들고 가는 `slides/` 하나와 함께 계획(`talk.md`), 미디어 출처(`media.json`), 촬영 검사 기록(`qa/deck/`)을 남긴다.
 
 편집형 PPTX·Keynote·Google Slides 파일, 발표 없이 PDF 유인물만 만드는 일, 영상 제작 자체는 이 하네스의 범위가 아니다. 영상은 Lightplay가 만들고, show-me는 그 결과를 가져와 슬라이드 안에서 튼다.
@@ -88,6 +88,18 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 
 강의 자료를 둘 폴더에서 자연어로 요청한다. Codex에서는 `$pt-mode`, Claude Code에서는 `/pt-mode`로 시작한다. 자연어 요청도 가능하다. 이전 버전에서 업그레이드할 때는 구 진입점이 자동으로 함께 호출되지 않도록 설치 목록을 확인한다.
 
+### 핵심과 자료부터 잡을 때
+
+> $pt-mode 세 기관의 대응을 비교하는 세미나라서 한 보고서만 자세히 설명하고 싶어. 내 말로 발표할 테니 먼저 장별 제목과 화면 문구만 보여 줘.
+
+[장별 개요](skills/outline-talk/SKILL.md)에서 전체 비교 기준과 문헌을 읽는 구간의 역할을 따로 정한다. 바로 제작해 달라고 하면 별도 승인 없이 제작과 [내용 대조](skills/review-talk/SKILL.md)까지 이어진다.
+
+### 관점부터 세울 때
+
+> $pt-mode 기존 이용 안내를 사서 연수용으로 전면 재기획해 줘. 같은 반납 지연이라도 원인이 다르다는 내 경험에서 출발해 줘. 우선 원고만 써 줘.
+
+[관점에서 논증 세우기](skills/pt-mode/playbooks/develop-argument.md)는 발표자의 말에서 시작한다. 첫 결과는 목적과 화면 없이 읽히는 발화다. 이어서 제작할 때는 주장마다 자료가 설명하는 범위를 정하고 원고를 처음 읽는 청중의 답을 받는다. 도입과 핵심 전환을 먼저 보고 전체를 만든다. 마지막에 [독립 내용 검토](skills/review-talk/SKILL.md)에서 청중이 이해한 이유까지 최초 의도와 대조한다. 기존 덱이 있어도 발표자의 논지를 처음부터 발화로 다시 세울 때 이 흐름을 쓴다.
+
 ### 대본과 Slidev
 
 > 이 강의의 [13] 문단을 녹취에 맞춰 다듬어 줘. 다른 문단 번호와 장 순서는 유지해 줘.
@@ -110,7 +122,11 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 
 > 다음 주 교양 과학 수업 15분. 에라토스테네스가 지구 둘레를 잰 방법과, 그 측정이 기대는 가정을 다루고 싶어.
 
-수업·세미나·논문 발표처럼 질문과 논증을 따라가는 강의거나 "학술 스타일"이라고 말하면 `academic` 스타일로 만든다. 계획(`talk.md`)은 목차 대신 논증 흐름이다: 질문 → 직관 → 예시 → 반례 → 새 질문 → 회수. 한 장에는 생각 한 걸음만 두고, 한 문장 장과 근거·수식 장을 번갈아 둔다. 근거 장에는 원문 그림과 출처 한 줄을 넣고, 장마다 실제로 말할 발표자 노트를 쓴다(발표 중 N으로 펼친다). 도식은 `data-step`으로 한 걸음씩 쌓고 `data-motion`(draw, extend, sweep, fall, radiate, grow, pop, orbit, move)으로 흐름을 보인다. 검사는 카드·알약 라벨 같은 제품 화면 부품, 출처 없는 근거 장, 단조로운 밀도, 단계 없는 도식을 경고하고, 단계마다 한 장씩 찍는다. 레이아웃은 [학술 덱 규칙](skills/build-deck/references/academic.md)에 있다.
+수업·세미나·논문 발표처럼 질문과 논증을 따라가는 강의거나 "학술 스타일"이라고 말하면 `academic` 스타일로 만든다. `talk.md`에는 주장형의 논증, 서베이의 비교 기준, 정독할 문헌의 전개 중 필요한 내용을 적는다. 한 장에는 생각 한 걸음을 두고, 근거 장에는 원문 그림과 출처를 넣는다. 실제 발화나 설명 요점을 담은 노트는 N으로 펼친다. 도식은 `data-step`으로 쌓고 `data-motion`으로 흐름을 보인다. 검사는 제품 화면 부품, 출처 누락, 단조로운 밀도, 단계 없는 도식을 경고하고 단계마다 화면을 찍는다. 레이아웃은 [학술 덱 규칙](skills/build-deck/references/academic.md)에 있다.
+
+### 캔버스 목차
+
+`$pt-mode`에 “전체 지도에서 파트를 골라 확대하고 질문이 나오면 원래 장으로 돌아가게 해줘”라고 요청한다. 일반·학술 HTML에 캔버스를 선택해 추가할 수 있다. ← →로 이전·다음을 선택하고 ↑로 슬라이드에서 파트, 전체 지도로 올라간다. ↓로 선택한 곳에 들어가고 C로 전체 지도를 바로 연다. 평소처럼 장을 넘기다가 지정한 지점에서만 지도를 띄울 수도 있다. [내보내기](skills/export-canvas/SKILL.md)와 [발표별 설정](skills/build-deck/references/canvas.md)을 참고한다.
 
 ### 영상 프로젝트에서 시작할 때
 
@@ -132,18 +148,20 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 | `talk.md` | 청중, 구간 예산, 장마다 한 문장과 보여 줄 실물 |
 | `slides/media/media.json` | 미디어의 원본 경로·해시와 현장 전용 여부 |
 | `qa/deck/` | 전 장 촬영본, 시트, 검사 보고서, 수정 전후 비교 |
+| 지도 포함 HTML(선택) | 검증된 일반 덱과 촬영본에서 만든 별도 오프라인 파일 |
 | `제작노트.md` | 다시 만드는 명령, 적용한 원칙, 엔진 후보, 남은 사람 확인 |
 
-## 네 가지 원칙
+## 다섯 가지 원칙
 
 | 원칙 | 실제로 하는 일 |
 | --- | --- |
+| [목적에 맞는 비중](skills/principle-weight-by-purpose/SKILL.md) | 청중이 결론에 이르려면 무엇을 이해해야 하는지에 따라 자료, 설명 시간과 화면 강조를 정한다. |
 | **청중의 말로** | 슬라이드 글에 내부 이름과 도구 용어 대신 청중이 아는 말을 쓴다. 원문이 증거일 때는 접어 둔다. |
 | **실물로 보여 주기** | 녹화·캡처·링크를 먼저 고르고, 화면에 보이지 않는 과정만 도식으로 그린다. 공개 범위가 걸린 실물은 현장 전용으로 다룬다. |
 | **내용이 먼저, 엔진은 나중** | 새 동작은 그 덱의 장면 스크립트에 먼저 쓴다. 두 번째 덱이 같은 것을 필요로 할 때 엔진으로 올린다. |
 | **찍은 화면으로 판정** | 완료와 수정 범위를 촬영본과 비교로 판정한다. 발표 화면의 가독성과 리허설 시간은 사람에게 남긴다. |
 
-원칙은 각각 [청중의 말](skills/principle-audience-words/SKILL.md), [실물](skills/principle-show-the-real-thing/SKILL.md), [엔진과 내용](skills/principle-content-before-engine/SKILL.md), [찍은 화면](skills/principle-judge-from-shots/SKILL.md)에 적혀 있다.
+원칙의 세부 기준은 [비중](skills/principle-weight-by-purpose/SKILL.md), [청중의 말](skills/principle-audience-words/SKILL.md), [실물](skills/principle-show-the-real-thing/SKILL.md), [엔진과 내용](skills/principle-content-before-engine/SKILL.md), [찍은 화면](skills/principle-judge-from-shots/SKILL.md)에서 확인한다.
 
 ## Lightplay와 함께
 
@@ -164,7 +182,7 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 ## 구성
 
 <!-- skillset:summary:start -->
-mode 1개, playbook 2개, skill 6개, principle 4개 (설치 단위 11개).
+mode 1개, playbook 3개, skill 9개, principle 5개 (설치 단위 15개).
 
 검사: `python3 scripts/check.py .`
 <!-- skillset:summary:end -->
@@ -172,10 +190,10 @@ mode 1개, playbook 2개, skill 6개, principle 4개 (설치 단위 11개).
 | 종류 | 이름 | 하는 일 |
 | --- | --- | --- |
 | mode | `pt-mode` | 자연어로 진입한다. 요청과 프로젝트 상태를 보고 playbook을 고르고 결과물·완료·사람 판정을 맡는다 |
-| playbook | `create-deck`, `revise-deck` | 새 강의 자료(원자료든 Lightplay 영상이든), 만든 덱 고치기(수정 전후 비교) |
+| playbook | `develop-argument`, `create-deck`, `revise-deck` | 관점에서 논증 세우기, 일반 제작, 기존 덱 수정과 비교 |
 | adapter | `resolve-show-me-tools` | 엔진·템플릿(기본·학술)·스크립트를 한 벌 소유하고 `D` 경로, 환경 점검, 새 덱, 엔진 갱신, 공유 계약을 맡는다 |
-| skill | `plan-talk`, `prepare-media`, `build-deck`, `check-deck`, `link-lightplay` | 청중·시간 계획, 녹화·캡처 변환, 슬라이드·장면 작성, 전 장 촬영·검사, Lightplay 연결 |
-| principle | `principle-audience-words`, `principle-show-the-real-thing`, `principle-content-before-engine`, `principle-judge-from-shots` | 청중의 말로, 실물로 보여 주기, 내용이 먼저, 찍은 화면으로 판정 |
+| skill | `plan-talk`, `review-talk`, `prepare-media`, `build-deck`, `check-deck`, `export-canvas`, `link-lightplay` | 원고와 계획, 내용 검토, 미디어 변환, 장면 작성, 촬영·검사, 캔버스 내보내기, Lightplay 연결 |
+| principle | `principle-weight-by-purpose`, `principle-audience-words`, `principle-show-the-real-thing`, `principle-content-before-engine`, `principle-judge-from-shots` | 목적에 맞는 비중, 청중의 말, 실물, 내용 우선, 촬영본으로 판정 |
 
 ## 사용 전 확인
 

@@ -16,6 +16,18 @@ python3 $D/prep_media.py list <프로젝트>/slides/media
 python3 $D/bundle_deck.py <프로젝트> -o <프로젝트>/dist-single/deck.html
 ```
 
+## 캔버스 목차
+
+2026-12-16에 확인한 `canvas_map.py`의 사용자 설정 명령과 도움말이다.
+
+```bash
+python3 "$D/canvas_map.py" "$PLAIN" --shots "$SHOTS" --config "$CONFIG" -o "$Q/map.html"
+```
+
+```text
+usage: canvas_map.py [-h] --shots SHOTS [--config CONFIG] -o OUT html
+```
+
 ## preflight.py
 
 ```text

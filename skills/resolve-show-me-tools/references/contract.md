@@ -8,7 +8,11 @@
 
 | 파일 | 만드는 쪽 | 쓰는 쪽 |
 | --- | --- | --- |
-| `talk.md` | plan-talk | build-deck(장 목록·예산), check-deck(보고), revise-deck |
+| `talk.md` | plan-talk. 목차 기준일 때 [구간별 내용과 자료 역할](../../outline-talk/SKILL.md)을 포함 | build-deck(장 목록·예산), review-talk(목적 대조), check-deck(보고), revise-deck |
+| 독립 원고를 쓰는 경우 [의도·원고·대응표](../../plan-talk/references/manuscript.md), [판본 기록](../../check-deck/SKILL.md) | 메인이 제작 전 보존 | plan-talk, build-deck, check-deck. 검토자는 [관점별 입력](../../review-talk/SKILL.md)만 받는다 |
+| `canvas.json`(선택) | 사용자 지정본을 읽거나 export-canvas가 [계획을 설정으로 옮김](../../build-deck/references/canvas.md) | export-canvas, check-deck |
+| 지도 없는 단일 HTML과 같은 판본의 `shots/` | 기존 검증본 또는 bundle_deck.py와 check-deck | [export-canvas](../../export-canvas/SKILL.md) |
+| 지도 포함 HTML(선택) | export-canvas가 새 경로에 생성 | check-deck의 완성본 검사, 발표자 |
 | `sources/`(선택) | 사용자 | prepare-media(읽기만) |
 | `slides/index.html` | new_deck(템플릿) → build-deck | 브라우저, check-deck. 덱의 정본. 빌드 산출물이 아니다 |
 | `slides/deck.css`, `slides/scenes.js` | new_deck(시작본) → build-deck | 브라우저 |
@@ -16,9 +20,9 @@
 | `slides/fonts/` | new_deck | deck.css |
 | `slides/media/*`, `slides/media/media.json` | prepare-media, link-lightplay | index.html, check-deck |
 | `qa/deck/shots/`, `sheet.png`, `sheet_interactions.png`, `report.md`, `report.json`, `compare/` | check_deck.py | 판정, revise-deck 기준 |
-| `제작노트.md` | create-deck 6단계, revise-deck 5단계 | 다음 수정 |
+| `제작노트.md` | create-deck·develop-argument 6단계, revise-deck 5단계 | 다음 수정 |
 
-발표에 들고 가는 것은 `slides/` 폴더 하나다. 모든 경로는 `slides/` 기준 상대 경로로 쓴다(`file://`로 열기 때문). 다른 컴퓨터에서 열 `file://` 절대 링크는 check-deck이 경고한다.
+기본 발표본은 `slides/` 폴더다. 단일 파일을 요청한 경우에는 해당 HTML을 전달한다. 지도 포함본도 그 자체로 열리며 편집 정본과 구분한다. 모든 경로는 `slides/` 기준 상대 경로로 쓴다(`file://`로 열기 때문). 다른 컴퓨터에서 열 `file://` 절대 링크는 check-deck이 경고한다.
 
 ## 설정 JSON
 

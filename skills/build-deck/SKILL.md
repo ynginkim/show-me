@@ -8,6 +8,10 @@ disable-model-invocation: true
 
 Read ../resolve-show-me-tools/SKILL.md
 
+목차 기준이면 `talk.md` 또는 합의한 목차에서 해당 구간이 맡은 설명과 꼭 남길 관계를 먼저 읽는다. 가장 중요한 대목과 앞뒤 장을 실제 화면 문구로 시험한다. 제목과 본문에서 주장·근거·필수 조건을 찾아낼 수 있는지 확인한 뒤 나머지에 적용한다. 장표만 배포하는 판에서는 노트 없이 확인한다. 원고가 없는 경우에는 설명 요점을 노트로 남긴다.
+
+독립 원고가 있으면 `talk.md`의 문단·장·단계 대응을 읽고 지정한 시안 또는 장만 만든다. 먼저 보이는 내용과 해당 문단의 발견을 대조한다. Read `../principle-weight-by-purpose/SKILL.md`. **principle-weight-by-purpose**에 따라 표현을 고르고 어긋나는 부분과 근거를 돌려준다. 원고·의도는 읽기 전용이다. 노트는 문단 ID와 발화 그대로 옮긴다. 화면을 나눠 만들 때도 원고는 분담하지 않는다.
+
 Slidev를 선택했다면 Read `../resolve-show-me-tools/references/slidev.md`. 이 문서의 HTML 전용 파일 경로와 명령은 건너뛰고 해당 단계의 공통 기준만 적용한다.
 
 입력은 `talk.md`, `slides/media/`와 `media.json`, 새 덱 템플릿이나 기존 `slides/`다. 결과는 고친 `slides/index.html`, `deck.css`, `scenes.js`와 엔진 후보 메모다. `slides/engine/`은 고치지 않는다. 직접 불러도 같다.
@@ -15,6 +19,8 @@ Slidev를 선택했다면 Read `../resolve-show-me-tools/references/slidev.md`. 
 Read `references/components.md`. 엔진이 해석하는 속성, 부품, `ShowMe` API가 거기 있다. 학술 덱(`<html data-style="academic">`)이면 Read `references/academic.md`도 읽고, 그 문서의 레이아웃·수식·도식·노트 규칙이 아래 3·4·6·7단계의 시작 테마 부품보다 먼저다.
 
 Read `../principle-content-before-engine/SKILL.md`, Read `../principle-audience-words/SKILL.md`. **principle-content-before-engine**, **principle-audience-words**를 적용한다.
+
+캔버스가 계획된 HTML도 먼저 원래 순서로 재생되는 덱을 완성한다. `data-sec`와 `data-title`을 장 목록과 대조한다. 본문에 지도 진입 버튼을 넣을 때만 Read `references/canvas.md`. 일반 HTML에서도 작동하는 기존 링크를 보존한다.
 
 ## 절차
 
@@ -28,7 +34,7 @@ Read `../principle-content-before-engine/SKILL.md`, Read `../principle-audience-
 
 ## 나눠 만들기
 
-장이 많으면 구간마다 하위 agent에 나눠 맡길 수 있다. 먼저 설정 JSON, deck.css 토큰, 장 번호를 확정하고, 각 agent는 자기 구간의 `<section>`과 scenes.js 블록만 쓴다. index.html과 scenes.js의 합치기는 현재 세션이 맡는다.
+장이 많으면 구간마다 하위 agent에 나눠 맡길 수 있다. 먼저 전체 편집자가 구간별 목적, 비교 기준 또는 원문의 전개, 포함·제외할 내용과 예상 시간을 정해 함께 넘긴다. 담당자는 주장과 자료가 어긋나거나 구간 예산을 넘으면 그 차이를 돌려준다. 합친 뒤 앞뒤 연결과 중복, 실제 비중은 전체 편집자가 다시 확인한다. 설정 JSON, deck.css 토큰, 장 번호를 공유하고, 각 agent는 자기 구간의 `<section>`과 scenes.js 블록만 쓴다. index.html과 scenes.js의 합치기는 현재 세션이 맡는다.
 
 ## 돌려주는 것
 

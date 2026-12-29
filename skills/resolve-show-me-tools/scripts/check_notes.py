@@ -58,7 +58,7 @@ def audit(notes, require_all=False, script=None, baseline=None, shots=None):
     if script is not None:
         if not paragraphs(script) or not LABEL.match(script.lstrip()):
             errors.append('대본은 [번호]로 시작하는 전체 발화 원문이어야 합니다.')
-        if digest(script) != digest('\n'.join(notes)):
+        if [n for n, _ in paragraphs(script)] != ids or digest(script) != digest('\n'.join(notes)):
             errors.append('대본과 발표자 노트의 문단 ID, 순서 또는 본문이 다릅니다.')
     changed = []
     if baseline is not None:
