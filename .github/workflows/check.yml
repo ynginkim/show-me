@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -14,3 +16,4 @@ jobs:
       - run: python3 scripts/check.py .
       - run: python3 scripts/selftest.py
       - run: python3 scripts/install_smoke.py . --dest "$RUNNER_TEMP/skillset-smoke"
+      - run: python3 scripts/upgrade_smoke.py

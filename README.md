@@ -73,6 +73,19 @@ Claude Code와 Codex에서 쓰는 강의·발표 자료 하네스.
 npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 ```
 
+### 기존 프로젝트에서 `show-me-mode`를 `pt-mode`로 교체하기
+
+프로젝트 루트에서 실행한다. 설치본을 직접 수정했다면 먼저 변경분을 백업한다. 아래 삭제 명령은 이 프로젝트에서 같은 이름을 쓰는 모든 에이전트의 구 진입점을 제거하므로, 다른 도구가 이를 사용 중이라면 먼저 확인한다. 전역 설치에는 적용하지 않는다.
+
+```bash
+npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex -y &&
+  test -f .agents/skills/pt-mode/SKILL.md &&
+  test -f .claude/skills/pt-mode/SKILL.md &&
+  npx skills@1.7.4 remove show-me-mode -y
+```
+
+삭제할 때는 `-a`를 붙이지 않는다. 버전 1.7.4에서 에이전트를 지정하면 구 스킬 폴더와 잠금 파일 항목이 남을 수 있다. `.agents/skills`, `.claude/skills`, `skills-lock.json`에서 `pt-mode`가 있고 `show-me-mode`가 사라졌는지 확인한다. 프로젝트 지침의 이전 호출 이름도 바꾼 뒤 새 세션에서 시작한다. 저장소만 업데이트해도 기존 설치본은 그대로 유지된다.
+
 <details>
 <summary>촬영 도구·글꼴·로컬 설치</summary>
 
@@ -86,7 +99,7 @@ npx skills@1.7.4 add ynginkim/show-me -a claude-code -a codex
 
 ## 만들고 고치는 법
 
-강의 자료를 둘 폴더에서 자연어로 요청한다. Codex에서는 `$pt-mode`, Claude Code에서는 `/pt-mode`로 시작한다. 자연어 요청도 가능하다. 이전 버전에서 업그레이드할 때는 구 진입점이 자동으로 함께 호출되지 않도록 설치 목록을 확인한다.
+강의 자료를 둘 폴더에서 자연어로 요청한다. Codex에서는 `$pt-mode`, Claude Code에서는 `/pt-mode`로 시작한다. 자연어 요청도 가능하다.
 
 ### 핵심과 자료부터 잡을 때
 
