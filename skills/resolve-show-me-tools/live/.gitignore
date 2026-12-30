@@ -1,0 +1,9 @@
+.wrangler/
+.dev.vars
+wrangler.local.jsonc
+.dev.vars.*
+.env
+.env.*
+create-key.json
+presenter-*.json
+show-me-report.json

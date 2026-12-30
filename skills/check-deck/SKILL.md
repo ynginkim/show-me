@@ -14,6 +14,10 @@ Slidev를 선택했다면 Read `../resolve-show-me-tools/references/slidev.md`. 
 
 Read `../principle-judge-from-shots/SKILL.md`. **principle-judge-from-shots**를 적용한다.
 
+## 실시간 참여 장
+
+실시간 덱은 Read `../resolve-show-me-tools/live/README.md`. 정적 촬영과 별도로 H 리허설, 공개용 제목·본문, 모바일에서 마감 전후 차이와 새로고침을 점검한다. 로컬 시험용 세션만 사용하고 실제 강의 응답에 쓰지 않는다.
+
 ## 원고 기준 기록
 
 독립 원고를 기준으로 제작할 때 쓴다. `D`는 adapter의 scripts 경로다. `INTENT`는 발표자의 말과 기준, `SCRIPT`는 장표 제작 전의 전체 발화다. 한 문서라면 해당 구역을 각각 내보낸다. 원본과 이력은 프로젝트의 비공개 영역에 보존한다. `BASIS`는 이 판에 처음 쓸 JSON 경로다.

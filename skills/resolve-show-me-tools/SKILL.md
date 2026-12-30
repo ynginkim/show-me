@@ -37,6 +37,8 @@ python3 $D/preflight.py
 
 ## 새 덱
 
+실시간 참여를 요청한 HTML은 Read `live/README.md`. 아래 새 덱 명령에 `--live`를 더한다.
+
 ```bash
 python3 $D/new_deck.py <프로젝트> --title "제목" --kicker "20분 강의 · …" [--no-fonts]
 ```

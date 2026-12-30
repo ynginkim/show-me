@@ -1,0 +1,7 @@
+{
+ "name":"example-live-deck",
+ "compatibility_date":"2026-06-01",
+ "main":"worker.js",
+ "assets":{"directory":"public"},
+ "d1_databases":[{"binding":"DB","database_name":"example-live-deck","database_id":"00000000-0000-0000-0000-000000000000"}]
+}
