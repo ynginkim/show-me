@@ -57,6 +57,17 @@ def main():
             print('SKIP browser tests: ' + '; '.join(pf['todo']))
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
+        for style in ('show-me', 'academic'):
+            live = tmp / ('live-' + style)
+            cmd = (PY, D / 'new_deck.py', live, '--style', style, '--no-fonts', '--no-math', '--live')
+            run(*cmd)
+            sl = live / 'slides'
+            src = (sl / 'index.html').read_text()
+            check('live script precedes engine ' + style, src.index('live.js') < src.index('engine/show-me.js')
+                  and 'live.css' in src and (sl / 'live.css').is_file())
+            (sl / 'live.js').write_text('// customized')
+            run(*cmd)
+            check('keep live edits ' + style, (sl / 'live.js').read_text() == '// customized')
         # 1. new_deck
         p = tmp / 'deck1'
         r = json.loads(run(PY, D / 'new_deck.py', p, '--title', '테스트', '--no-fonts').stdout)

@@ -22,6 +22,10 @@ Read `../principle-content-before-engine/SKILL.md`, Read `../principle-audience-
 
 캔버스가 계획된 HTML도 먼저 원래 순서로 재생되는 덱을 완성한다. `data-sec`와 `data-title`을 장 목록과 대조한다. 본문에 지도 진입 버튼을 넣을 때만 Read `references/canvas.md`. 일반 HTML에서도 작동하는 기존 링크를 보존한다.
 
+## 실시간 강의
+
+청중 휴대폰 참여가 필요한 HTML이면 Read `../resolve-show-me-tools/live/README.md`. 새 덱 생성 시 `--live`를 붙인다. 기존 덱은 사본과 키 충돌을 확인하고 두 자원만 연결한다. 계획에 문항, 공개할 문구, 응답 시간과 마감 후 설명을 적는다. 각 장의 공개용 본문과 설문 JSON을 작성하고 리허설로 마감 순서를 확인한다. 발표자 주소와 생성 키를 덱에 넣지 않는다.
+
 ## 절차
 
 1. **설정 JSON.** `talk.md`의 강의 길이와 구간 예산을 `#showme-config`의 `length`, `sections`로 옮긴다(초 단위). 구간 색은 deck.css의 토큰을 `var(--…)`로 가리킨다.

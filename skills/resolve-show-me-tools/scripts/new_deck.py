@@ -137,6 +137,7 @@ def main():
     ap.add_argument('--academic-layout', choices=('sections', 'classic'), help='academic only: sections (default), classic on explicit request')
     ap.add_argument('--no-math', action='store_true', help='academic: do not copy KaTeX; the math block is removed from the new index.html')
     ap.add_argument('--no-fonts', action='store_true')
+    ap.add_argument('--live', action='store_true', help='include live classroom assets in a new HTML deck')
     ap.add_argument('--update-engine', action='store_true')
     a = ap.parse_args()
     if a.academic_layout and a.style != 'academic':
@@ -148,6 +149,13 @@ def main():
     made, kept = [], []
     academic = a.style == 'academic'
     tpl = ASSETS / ('template-academic' if academic else 'template')
+    if a.live:
+        for name in ('live.css', 'live.js'):
+            if (sl / name).exists():
+                kept.append(name)
+            else:
+                shutil.copy2(ASSETS.parent / 'live' / 'public' / name, sl / name)
+                made.append(name)
     math = None
     if academic and not a.no_math and not (sl / 'index.html').exists():
         math = setup_katex(sl / 'vendor' / 'katex')
@@ -165,6 +173,11 @@ def main():
             txt = txt.replace('{{TITLE}}', a.title).replace('{{KICKER}}', a.kicker)
         if name == 'index.html' and academic and not math:
             txt = strip_block(txt, 'katex')
+        if a.live and name == 'index.html':
+            css = '<link rel="stylesheet" href="deck.css">'
+            js = '<script src="engine/show-me.js"></script>'
+            txt = txt.replace(css, css + '\n<link rel="stylesheet" href="live.css">')
+            txt = txt.replace(js, '<script src="live.js"></script>\n' + js)
         dst.write_text(txt); made.append(name)
     # engine copy
     src_e, dst_e = ASSETS / 'engine', sl / 'engine'

@@ -59,3 +59,7 @@ The layout names of the academic starter (`cover`, `center`, `question`, `statem
 ## Community document
 
 The Contributor Covenant text in `CODE_OF_CONDUCT.md` retains its stated Creative Commons Attribution 4.0 license and attribution; it is not relicensed MIT.
+
+## 실시간 강의
+
+Worker는 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (Kazuhiko Arase, MIT)를 번들한다. 배포본에 패키지의 저작권 표시와 public/qrcode-license.txt를 함께 보존한다. 개발 도구는 Wrangler (Apache-2.0 또는 MIT), Playwright Core (Apache-2.0), Prettier (MIT)이며 정확한 의존성은 `skills/resolve-show-me-tools/live/package-lock.json`에 있다. 시연 문구와 자료는 이 저장소를 위해 지어냈다.
