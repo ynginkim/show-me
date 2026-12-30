@@ -80,6 +80,28 @@ def main():
         rep = json.loads((p / 'qa/deck/report.json').read_text())
         check('academic starter: no taste warnings', r.returncode == 0 and rep['style'] == 'academic' and rep['academic']
               and not any(w.startswith('학술 덱') for w in rep['warnings']), rep['warnings'])
+        classic = tmp / 'classic'
+        r = run(PY, D / 'new_deck.py', classic, '--style', 'academic', '--academic-layout', 'classic', '--no-fonts', '--no-math')
+        check('explicit classic preserves original academic layout', r.returncode == 0
+              and 'data-layout=' not in (classic / 'slides/index.html').read_text()
+              and run(PY, D / 'check_deck.py', classic, '--no-shoot').returncode == 0)
+        check('academic layout option requires academic style',
+              run(PY, D / 'new_deck.py', classic, '--academic-layout', 'classic').returncode == 2)
+        check('academic default uses section navigation', 'data-layout="sections"' in idx and idx.count('class="slide entry"') == 2)
+        fixture = tmp / 'structure'
+        shutil.copytree(p, fixture)
+        svg = re.search(r'<svg.*?</svg>', idx, re.S)[0]
+        for case, content, expected in [
+            ('missing SVG', idx.replace(svg, ''), 1),
+            ('duplicate SVG', idx.replace(svg, svg+svg), 1),
+            ('duplicate title', idx.replace(svg, '<h1>제목</h1>'+svg), 1),
+            ('wrong unit', idx.replace('data-sec="distance"', 'data-sec="speed"', 1), 1),
+            ('outline', idx.replace(svg, '').replace('<html ', '<html data-stage="outline" '), 0),
+        ]:
+            (fixture / 'slides/index.html').write_text(content)
+            r = run(PY, D / 'check_deck.py', fixture, '--no-shoot')
+            report = json.loads((fixture / 'qa/deck/report.json').read_text())
+            check('section layout: '+case, r.returncode == expected and (expected or any('SVG' in w for w in report['warnings'])), r.stderr)
         ac = tmp / 'ac_clean'
         shutil.copytree(ROOT / 'examples/academic-deck', ac, ignore=shutil.ignore_patterns('qa', 'sources'))
         r = run(PY, D / 'check_deck.py', ac, '--no-shoot')
@@ -239,6 +261,8 @@ def main():
                 })();
             """, pf['caps']['playwright_core'], (tmp / 'one.html').as_uri())
             check('bundle_deck zoom opens offline with scripts in the head', r.returncode == 0, r.stderr[-500:])
+            r = run('node', ROOT / 'scripts/test_sections.mjs', pf['caps']['playwright_core'], sl_ac / 'index.html')
+            check('academic section navigation and PDF for 1, 2 and 7 units', r.returncode == 0, r.stderr[-900:])
             r = run('node', ROOT / 'scripts/test_builds.mjs')
             check('builds.js in Chrome: steps forward/back, re-entry, revealAll, move, custom motion, reduced motion',
                   r.returncode == 0 and 'all passed' in r.stdout, r.stdout[-1500:] + r.stderr[-500:])

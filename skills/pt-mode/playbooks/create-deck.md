@@ -15,9 +15,9 @@
 
 기획만 요청했다면 요청한 범위에서 끝낸다. Slidev는 이어지는 3~6단계에서 `../resolve-show-me-tools/references/slidev.md`의 제작·검사·전달 절차를 따른다. 다음 세부 명령은 HTML에만 쓴다.
 
-**3.** 계획에 맞게 `new_deck.py`로 새 덱을 만든다. 학술 덱에는 `--style academic`을 붙인다. Read `../prepare-media/SKILL.md`. `talk.md`의 실물 목록대로 원자료를 `slides/media/`로 바꾼다. Lightplay 영상은 `link-lightplay`의 가져오기로 받는다. 공개 범위가 걸린 자료는 `--onsite`로 기록한다. 긴 영상 변환은 백그라운드로 돌리고 4단계를 시작한다.
+**3.** 계획에 맞게 `new_deck.py`로 새 덱을 만든다. 학술 덱에는 `--style academic`을 붙여 전체 목차와 매 단원 진입장을 만든다. 사용자가 단원 구성을 생략하라고 명시한 경우만 `--academic-layout classic`을 더한다. Read `../prepare-media/SKILL.md`. `talk.md`의 실물 목록대로 원자료를 `slides/media/`로 바꾼다. Lightplay 영상은 `link-lightplay`의 가져오기로 받는다. 공개 범위가 걸린 자료는 `--onsite`로 기록한다. 긴 영상 변환은 백그라운드로 돌리고 4단계를 시작한다.
 
-**4.** Read `../build-deck/SKILL.md`. `talk.md`의 장 목록과 구간 예산을 index.html의 슬라이드와 설정 JSON으로 옮기고, 장면 애니메이션은 scenes.js에 쓴다. 학술 덱은 `../build-deck/references/academic.md` 레이아웃만 쓰고 장마다 `data-role`과 `aside.notes`를 넣는다. 도식은 `talk.md`의 "단계와 움직임" 표대로 `data-step`·`data-motion`으로 한 걸음씩 쌓는다. 낱말에 없는 움직임은 `scenes.js`의 `ShowMeBuilds.define`으로 쓴다. 엔진에 없는 동작은 **principle-content-before-engine**에 따라 scenes.js에 쓰고 제작노트의 "엔진 후보"에 한 줄 남긴다.
+**4.** Read `../build-deck/SKILL.md`. `talk.md`의 장 목록과 구간 예산을 index.html의 슬라이드와 설정 JSON으로 옮기고, 장면 애니메이션은 scenes.js에 쓴다. 학술 덱은 `../build-deck/references/academic.md` 레이아웃만 쓰고 장마다 `data-role`과 `aside.notes`를 넣는다. 진입장은 정적 흑백 SVG 한 개를 두고, 본문 도식은 `talk.md`의 "단계와 움직임" 표대로 `data-step`·`data-motion`으로 한 걸음씩 쌓는다. 낱말에 없는 움직임은 `scenes.js`의 `ShowMeBuilds.define`으로 쓴다. 엔진에 없는 동작은 **principle-content-before-engine**에 따라 scenes.js에 쓰고 제작노트의 "엔진 후보"에 한 줄 남긴다.
 
 **5.** 목차 기준이면 Read `../review-talk/SKILL.md`. 아래 촬영에서 얻은 실제 화면으로 ‘목차와 화면 대조’를 한다. 누락·과장은 2의 내용 결정 또는 4의 표현부터 고쳐 영향을 받는 부분을 다시 본다. Read `../check-deck/SKILL.md`. 필요한 대본·노트를 확인하고 `check_deck.py`를 돌리고 실패를 고친 뒤 다시 돌린다. 기술 검사 실패가 0이 되면 **principle-judge-from-shots**에 따라 `sheet.png`·`sheet_interactions.png`와 글이 많은 장을 원본 크기로 열어 본다. 화면 밖 요소, 잘린 글자, 한 장에 메시지 둘 이상, 맨 뒷줄에서 못 읽을 글자 크기를 고친다. 학술 덱은 보고서의 "학술 덱 검사" 경고를 처리하거나 이유를 제작노트에 남기고, 시트에서 제품 화면 같은 장과 표지 밖의 색을 찾는다. 같은 문제가 두 번 고쳐도 남으면 원인을 내용·엔진·미디어 중 어디에 둘지부터 다시 정한다. 기술 오류와 경고를 처리하고 시트를 열어 본 뒤, 내용 대조에서 발견한 핵심 누락까지 해소했는지 확인한다.
 
