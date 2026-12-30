@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create (or refresh) a show-me deck project.
 
-usage: new_deck.py <project> [--title "제목"] [--kicker "20분 강의 · ..."] [--style show-me|academic] [--no-math] [--no-fonts] [--update-engine]
+usage: new_deck.py <project> [--title "제목"] [--kicker "20분 강의 · ..."] [--style show-me|academic] [--academic-layout sections|classic] [--no-math] [--no-fonts] [--update-engine]
 
 Creates <project>/slides/{index.html, deck.css, scenes.js, engine/, fonts/, media/} and <project>/qa/deck/.
 - --style academic: the starter is assets/template-academic/ (white page, sans-serif text, one red accent, argument roles, speaker notes)
@@ -15,7 +15,7 @@ Creates <project>/slides/{index.html, deck.css, scenes.js, engine/, fonts/, medi
   otherwise downloaded (jsdelivr). Only fonts actually present are written to fonts/fonts.css, so a missing font
   never becomes a failed request. --no-fonts skips this (system fonts are used).
 Prints a JSON summary."""
-import argparse, datetime, filecmp, json, re, shutil, subprocess, sys
+import html, argparse, datetime, filecmp, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -134,10 +134,13 @@ def main():
     ap.add_argument('--title', default='제목')
     ap.add_argument('--kicker', default='강의 자료')
     ap.add_argument('--style', choices=('show-me', 'academic'), default='show-me', help='starter template: show-me (default) or academic')
+    ap.add_argument('--academic-layout', choices=('sections', 'classic'), help='academic only: sections (default), classic on explicit request')
     ap.add_argument('--no-math', action='store_true', help='academic: do not copy KaTeX; the math block is removed from the new index.html')
     ap.add_argument('--no-fonts', action='store_true')
     ap.add_argument('--update-engine', action='store_true')
     a = ap.parse_args()
+    if a.academic_layout and a.style != 'academic':
+        ap.error('--academic-layout requires --style academic')
     proj = Path(a.project).resolve()
     sl = proj / 'slides'
     for d in (sl / 'engine', sl / 'media', proj / 'qa' / 'deck'):
@@ -152,8 +155,14 @@ def main():
         dst = sl / name
         if dst.exists():
             kept.append(name); continue
-        txt = (tpl / name).read_text()
-        txt = txt.replace('{{TITLE}}', a.title).replace('{{KICKER}}', a.kicker)
+        classic = a.academic_layout == 'classic' and name == 'index.html'
+        txt = (tpl / ('classic.html' if classic else name)).read_text()
+        if academic and name == 'index.html':
+            title_json = json.dumps(a.title, ensure_ascii=False).replace('<', r'\u003c')
+            txt = txt.replace('"{{TITLE}}"', title_json)
+            txt = txt.replace('{{TITLE}}', html.escape(a.title)).replace('{{KICKER}}', html.escape(a.kicker))
+        else:
+            txt = txt.replace('{{TITLE}}', a.title).replace('{{KICKER}}', a.kicker)
         if name == 'index.html' and academic and not math:
             txt = strip_block(txt, 'katex')
         dst.write_text(txt); made.append(name)

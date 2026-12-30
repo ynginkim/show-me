@@ -9,6 +9,7 @@ Writes <project>/qa/deck/ (or --out): shots/*.png + shoot.json, sheet.png, sheet
 files, broken media, budgets over the talk length, invalid config). Exit 0 does not mean the deck is good: the report
 lists what only eyes on the shots and a rehearsal on the real screen can judge.
 
+Section layouts require a cover, agenda, ordered unit entries with SVG, and titled body slides.
 Academic decks (<html data-style="academic">) also get taste warnings, never failures: product-UI parts (card, chip,
 pill, badge, icon classes, emoji), evidence slides without a source line, slides without a role (data-role) or
 speaker notes (aside.notes), and monotone text density (the same density band four slides in a row, or no sparse or
@@ -40,6 +41,7 @@ class DeckParser(HTMLParser):
         self.slides, self.refs, self.config_text, self._in_cfg, self.players = [], [], None, False, []
         self.style, self.text, self._notes, self._skip = None, [], 0, 0
         self.notes = []
+        self.sectioned = False
         self._open, self._depth = False, 0  # inside a <section class="slide">; nested <section> depth
         self._stack = []  # open elements inside the slide: (tag, step or None, in svg.diagram)
 
@@ -48,10 +50,13 @@ class DeckParser(HTMLParser):
         cls = (a.get('class') or '').split()
         if tag == 'html':
             self.style = a.get('data-style')
+            self.draft = a.get('data-stage') == 'outline'
+            self.sectioned = self.style == 'academic' and a.get('data-layout') == 'sections'
         if tag == 'section' and 'slide' in cls:
             self.slides.append({k[5:]: v for k, v in a.items() if k.startswith('data-')})
             self.notes.append('')
             self.text.append({'chars': 0, 'notes': False, 'source': False, 'evidence': 'evidence' in cls, 'ui': set(), 'emoji': 0,
+                              'classes': cls, 'lists': 0, 'svg': [], 'headings': [], 'drawing': False,
                               'steps': [], 'nested': [], 'motions': set(), 'shapes': 0})
             self._open, self._depth, self._stack = True, 0, []
         elif tag == 'section' and self._open:
@@ -67,6 +72,14 @@ class DeckParser(HTMLParser):
             self.notes[-1] += '\n'
         if self._open and not self._notes:
             t = self.text[-1]
+            if tag == 'ol':
+                t['lists'] += 1
+            if tag == 'svg':
+                t['svg'].append(a)
+            if tag in ('h1', 'h2'):
+                t['headings'].append(tag)
+            if tag in SHAPES - {'text'} and any(node[0] == 'svg' for node in self._stack):
+                t['drawing'] = True
             dia = (tag == 'svg' and 'diagram' in cls) or bool(self._stack and self._stack[-1][2])
             step = None
             for k in ('data-step', 'data-at'):
@@ -151,12 +164,44 @@ def custom_motions(index: Path):
     return re.findall(r"define\(\s*['\"]([\w-]+)['\"]", sc.read_text(errors='replace')) if sc.exists() else []
 
 
+def check_sections(P, secs, fails, warns):
+    """Validate the authored structure before scenes.js generates navigation."""
+    if not secs or any(not isinstance(v, dict) or not str(v.get('name') or '').strip() for v in secs.values()):
+        fails.append('단원 설정과 이름이 필요하다')
+    kinds = [next((k for k in ('cover', 'agenda', 'entry') if k in t['classes']), 'topic') for t in P.text]
+    if kinds[:2] != ['cover', 'agenda'] or kinds.count('agenda') != 1 or kinds.count('cover') != 1:
+        fails.append('표지 다음에 전체 목차 한 장이 필요하다')
+    entries = []
+    for n, (kind, slide, t) in enumerate(zip(kinds, P.slides, P.text), 1):
+        sec = slide.get('sec')
+        if 'notop' not in slide:
+            fails.append(f'{n}장 위치 중복 방지용 data-notop 누락')
+        if kind in ('agenda', 'entry') and t['lists']:
+            fails.append(f'{n}장 목차는 자동 생성하므로 별도 목록을 두지 않는다')
+        if kind == 'entry':
+            entries.append(sec)
+            if t['headings']:
+                fails.append(f'{n}장 단원 제목은 목차에만 표시한다')
+            if len(t['svg']) != 1 or not t['drawing'] or not (t['svg'][0].get('aria-label') or '').strip():
+                message = f'{n}장 단원 진입장에 설명이 있는 핵심 SVG 한 개가 필요하다'
+                (warns if P.draft else fails).append(message)
+        elif kind == 'topic':
+            if not entries or entries[-1] != sec or t['headings'] != ['h2']:
+                fails.append(f'{n}장 단원 순서 또는 소제목 오류')
+        elif kind == 'cover' and t['headings'] != ['h1']:
+            fails.append(f'{n}장 표지 제목 오류')
+        elif kind == 'agenda' and t['headings'] != ['h2']:
+            fails.append(f'{n}장 목차 제목 오류')
+    if entries != list(secs):
+        fails.append('단원 설정 순서대로 진입장이 하나씩 필요하다')
+
+
 def academic_checks(P, warns, known=MOTIONS):
     """Taste warnings for an academic deck. Returns per-slide rows for the report."""
     rows = []
     for i, (s, t) in enumerate(zip(P.slides, P.text)):
         role = s.get('role') or ''
-        cover = role == '표지' or i == 0
+        cover = role == '표지' or i == 0 or (P.sectioned and bool({'agenda', 'entry'} & set(t['classes'])))
         band = '-' if cover else ('성김' if t['chars'] <= SPARSE else ('빽빽' if t['chars'] >= DENSE else '중간'))
         issues = []
         if t['ui']:
@@ -306,6 +351,10 @@ def main():
             bad_chap.append(pl)
     if bad_chap:
         fails.append(f'플레이어 data-chap 형식 오류 {len(bad_chap)}개')
+    if P.sectioned:
+        check_sections(P, secs, fails, warns)
+        if P.draft:
+            warns.append('제목 기획안이다. 완성 검수 전에 data-stage="outline"을 제거한다')
     academic = academic_checks(P, warns, MOTIONS + tuple(custom_motions(index))) if P.style == 'academic' else None
     unknown_sec = [(i + 1, s.get('sec')) for i, s in enumerate(P.slides) if s.get('sec') and s.get('sec') not in secs]
     if unknown_sec:
@@ -429,7 +478,8 @@ def main():
         L += ['\n## 현장 전용 자료\n', '공개 게시·예제 재사용을 하지 않는다: ' + ', '.join(onsite)]
     L += ['\n## 눈으로 볼 것(에이전트)\n', '- `sheet.png`, `sheet_interactions.png`, 그리고 글이 많은 장은 `shots/sNN.png`를 원본 크기로 연다.',
           '- 볼 것: 맨 뒷줄에서 읽힐 글자 크기, 한 장에 한 메시지, 겹침·잘림, 영상 첫 프레임이 검은 화면이 아닌지, 청중의 말인지.',
-          *(['- 학술 덱: 한 장에 생각 한 걸음인지, 카드 격자·알약 라벨·장식 아이콘처럼 제품 화면 같은 장이 없는지, 색이 표지 밖으로 번지지 않았는지, 근거 장의 출처 줄이 읽히는지, 수식이 원문 그대로 남지 않고 그려졌는지.', '- 학술 덱 단계: `sheet_steps.png`에서 단계마다 새 생각 하나만 더해지는지, 빨강이 지금 단계 하나만 따라가는지, 지난 것은 회색·검정으로 물러났는지.'] if academic is not None else []),
+          *(['- 단원형: 목차와 진입장 현재 행, 흑백 SVG의 의미, 제목 중복·잘림, 위치와 쪽수를 PDF와 대조한다.'] if P.sectioned else []),
+          *(['- 학술 덱: 한 장에 생각 한 걸음인지, 카드 격자·알약 라벨·장식 아이콘처럼 제품 화면 같은 장이 없는지, 단원 위치와 의도한 강조 외에 색이 번지지 않았는지, 근거 장의 출처 줄이 읽히는지, 수식이 원문 그대로 남지 않고 그려졌는지.', '- 학술 덱 단계: `sheet_steps.png`에서 단계마다 새 생각 하나만 더해지는지, 빨강이 지금 단계 하나만 따라가는지, 지난 것은 회색·검정으로 물러났는지.'] if academic is not None else []),
           '\n## 사람 확인(미확인)\n', '- 발표할 화면(프로젝터·대형 모니터)에서의 가독성과 색', '- 리허설로 잰 구간별 시간(T 타이머)',
           '- 영상 소리와 음량', '- 내용과 말투가 청중에게 맞는지']
     (out / 'report.md').write_text('\n'.join(L) + '\n')
